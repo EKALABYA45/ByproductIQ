@@ -34,8 +34,8 @@ const COLOR_MODE_EVENT = 'byproductiq:colormode';
 
 function resolveThemeFromPath(pathname: string | null): AreaTheme | null {
   if (!pathname) return null;
-  if (pathname.startsWith('/seller')) return 'seller';
-  if (pathname.startsWith('/buyer')) return 'buyer';
+  if (pathname.startsWith('/seller') || pathname.startsWith('/login/seller')) return 'seller';
+  if (pathname.startsWith('/buyer') || pathname.startsWith('/login/buyer')) return 'buyer';
   if (pathname.startsWith('/admin')) return 'admin';
   return null;
 }

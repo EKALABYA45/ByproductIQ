@@ -1,0 +1,117 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.page {
+  padding-block: clamp(2rem, 5vw, 3.5rem) 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.25rem;
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.controls {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: 1fr;
+
+  @include respond(md) {
+    grid-template-columns: 1.5fr 0.7fr;
+  }
+
+  select {
+    min-height: 46px;
+    padding: 0.6rem 0.9rem;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background-color: var(--surface);
+  }
+}
+
+.searchWrap {
+  position: relative;
+
+  input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.6rem 0.9rem 0.6rem 2.5rem;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background-color: var(--surface);
+  }
+}
+
+.searchIcon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+}
+
+.grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+
+  @include respond(sm) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include respond(lg) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.card {
+  @include brutal-card;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.title {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.ideas {
+  margin: 0;
+  padding-left: 1.15rem;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+  flex: 1;
+}
+
+.safety {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background-color: var(--surface-alt);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}

@@ -1,0 +1,50 @@
+@use '../../styles/tokens' as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: $radius-pill;
+  border: 1.5px solid var(--border);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.tone_sample {
+  background-color: #ffd23f;
+  color: #1b2a26;
+  border-color: #1b2a26;
+}
+
+.tone_ai {
+  background-color: var(--surface-alt);
+  color: var(--ink);
+}
+
+.tone_general {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.tone_hypothesis {
+  background-color: var(--accent-blue);
+  color: #f7f7f4;
+  border-color: #1b2a26;
+}
+
+.tone_estimate {
+  background-color: var(--accent-craft);
+  color: #1b2a26;
+  border-color: #1b2a26;
+}
+
+.tone_safety {
+  background-color: var(--accent-pop);
+  color: #1b2a26;
+  border-color: #1b2a26;
+}

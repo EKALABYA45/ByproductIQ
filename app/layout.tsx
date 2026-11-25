@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
+import React, { Suspense } from 'react';
 import localFont from 'next/font/local';
 import { ThemeProvider } from '@/lib/theme/ThemeProvider';
 import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvider';
-import { MotionProvider } from '@/components/providers/MotionProvider';
+import { ToastProvider } from '@/components/providers/ToastProvider';
+import { AuthProvider } from '@/components/providers/AuthProvider';
+import { ChatContextProvider } from '@/components/providers/ChatContextProvider';
 import { RecycledCursor } from '@/components/cursor/RecycledCursor';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
+import { AskAiChat } from '@/components/ui/AskAiChat';
+import { AppChrome } from '@/components/layout/AppChrome';
 import '@/styles/globals.scss';
 
 const bricolage = localFont({
@@ -63,17 +66,22 @@ export default function RootLayout({
           Skip to main content
         </a>
 
-        <ThemeProvider>
-          <SmoothScrollProvider>
-            <div className="film-grain" aria-hidden="true" />
-            <RecycledCursor />
-            <Navbar />
-            <main id="main-content">
-              <MotionProvider>{children}</MotionProvider>
-            </main>
-            <Footer />
-          </SmoothScrollProvider>
-        </ThemeProvider>
+        <Suspense fallback={<div style={{ minHeight: '100dvh' }} />}>
+          <ThemeProvider>
+            <ToastProvider>
+              <AuthProvider>
+                <ChatContextProvider>
+                  <SmoothScrollProvider>
+                    <div className="film-grain" aria-hidden="true" />
+                    <RecycledCursor />
+                    <AppChrome>{children}</AppChrome>
+                    <AskAiChat />
+                  </SmoothScrollProvider>
+                </ChatContextProvider>
+              </AuthProvider>
+            </ToastProvider>
+          </ThemeProvider>
+        </Suspense>
       </body>
     </html>
   );

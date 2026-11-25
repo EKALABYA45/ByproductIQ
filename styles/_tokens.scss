@@ -38,6 +38,8 @@ $bp-xl: 1280px;
 // Z-index layers
 $z-grain: 40;
 $z-nav: 50;
-$z-drawer: 60;
-$z-modal: 70;
-$z-cursor: 100;
+$z-drawer: 9000;
+$z-chat: 9200;
+$z-modal: 9500;
+$z-toast: 9800;
+$z-cursor: 2147483647;

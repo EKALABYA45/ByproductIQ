@@ -1,0 +1,98 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.card {
+  @include brutal-card;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-bottom: 2px solid var(--border);
+}
+
+.heartBtn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  @include touch-target(44px);
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 2px solid #1b2a26;
+  background-color: var(--surface);
+  color: #1b2a26;
+  display: grid;
+  place-items: center;
+  box-shadow: 2px 2px 0 #1b2a26;
+}
+
+:global(html[data-color-mode='dark']) .heartBtn {
+  color: var(--ink);
+}
+
+.heartSaved {
+  background-color: #ff4f9a;
+  color: #1b2a26 !important;
+}
+
+.body {
+  padding: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  flex: 1;
+}
+
+.metaTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cityTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.title {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: auto;
+}
+
+.factPill {
+  padding: 0.2rem 0.55rem;
+  border-radius: $radius-pill;
+  border: 1.5px solid var(--border);
+  background-color: var(--surface-alt);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.4rem;
+}

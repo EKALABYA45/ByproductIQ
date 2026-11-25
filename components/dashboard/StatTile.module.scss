@@ -1,0 +1,55 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.tile {
+  @include brutal-card;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.iconBox {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  display: grid;
+  place-items: center;
+}
+
+.accent_warm .iconBox {
+  background-color: var(--accent-warm);
+  color: #1b2a26;
+}
+
+.accent_pop .iconBox {
+  background-color: var(--accent-pop);
+  color: #1b2a26;
+}
+
+.accent_blue .iconBox {
+  background-color: var(--accent-blue);
+  color: #f7f7f4;
+}
+
+.value {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.hint {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}

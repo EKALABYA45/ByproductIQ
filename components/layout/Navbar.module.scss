@@ -104,6 +104,61 @@
   }
 }
 
+.userCluster {
+  display: none;
+
+  @include respond(md) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+.userChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.25rem 0.65rem 0.25rem 0.3rem;
+  border-radius: $radius-pill;
+  border: 2px solid var(--border);
+  background-color: var(--surface);
+}
+
+.userAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border: 1.5px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.userName {
+  font-weight: 700;
+  font-size: 0.88rem;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roleTag {
+  padding: 0.14rem 0.45rem;
+  border-radius: 9999px;
+  background-color: var(--surface-alt);
+  border: 1.5px solid var(--border);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
 .dropdown {
   position: absolute;
   right: 0;

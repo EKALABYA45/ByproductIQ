@@ -2,16 +2,21 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowUpRight,
   ChevronDown,
+  LayoutDashboard,
+  LogOut,
   Menu,
   Recycle,
   X,
 } from 'lucide-react';
 import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
 import { useSmoothScroll } from '@/components/providers/SmoothScrollProvider';
+import { useAuth } from '@/components/providers/AuthProvider';
+import { useToast } from '@/components/providers/ToastProvider';
 import styles from './Navbar.module.scss';
 
 const NAV_LINKS = [
@@ -22,7 +27,11 @@ const NAV_LINKS = [
 ];
 
 export function Navbar() {
+  const pathname = usePathname();
+  const router = useRouter();
   const { scrollTo } = useSmoothScroll();
+  const { user, role, logout } = useAuth();
+  const { showToast } = useToast();
   const [loginOpen, setLoginOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -54,13 +63,26 @@ export function Navbar() {
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
-    if (href.startsWith('/#') && window.location.pathname === '/') {
+    if (href.startsWith('/#') && pathname === '/') {
       e.preventDefault();
       scrollTo(href.slice(1));
       setMobileOpen(false);
     } else {
       setMobileOpen(false);
     }
+  };
+
+  const initials = (user?.name || 'BP')
+    .split(' ')
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('');
+
+  const handleLogout = () => {
+    logout();
+    setMobileOpen(false);
+    showToast('Signed out of your workspace.', 'info');
+    router.push('/');
   };
 
   return (
@@ -90,72 +112,94 @@ export function Navbar() {
         <div className={styles.actions}>
           <ThemeSwitcher showAreaTabs={false} />
 
-          <div className={styles.loginWrap} ref={dropdownRef}>
-            <button
-              type="button"
-              className="btn btn--primary"
-              aria-expanded={loginOpen}
-              aria-haspopup="menu"
-              onClick={() => setLoginOpen((prev) => !prev)}
-            >
-              Login
-              <ChevronDown size={16} />
-            </button>
+          {user && role ? (
+            <div className={styles.userCluster}>
+              <span className={styles.userChip}>
+                <span className={styles.userAvatar}>{initials}</span>
+                <span className={styles.userName}>{user.name}</span>
+                <span className={styles.roleTag}>{role}</span>
+              </span>
+              <Link href={`/${role}`} className="btn btn--primary">
+                <LayoutDashboard size={16} />
+                Dashboard
+              </Link>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={handleLogout}
+              >
+                <LogOut size={16} />
+                Logout
+              </button>
+            </div>
+          ) : (
+            <div className={styles.loginWrap} ref={dropdownRef}>
+              <button
+                type="button"
+                className="btn btn--primary"
+                aria-expanded={loginOpen}
+                aria-haspopup="menu"
+                onClick={() => setLoginOpen((prev) => !prev)}
+              >
+                Login
+                <ChevronDown size={16} />
+              </button>
 
-            <AnimatePresence>
-              {loginOpen && (
-                <motion.div
-                  className={styles.dropdown}
-                  role="menu"
-                  initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <span className={styles.dropdownLabel}>Sign in as</span>
-                  <Link
-                    href="/login/seller"
-                    role="menuitem"
-                    className={styles.dropdownLink}
-                    onClick={() => setLoginOpen(false)}
+              <AnimatePresence>
+                {loginOpen && (
+                  <motion.div
+                    className={styles.dropdown}
+                    role="menu"
+                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                    transition={{ duration: 0.16 }}
                   >
-                    <span>Login as Seller</span>
-                    <ArrowUpRight size={16} />
-                  </Link>
-                  <Link
-                    href="/login/buyer"
-                    role="menuitem"
-                    className={styles.dropdownLink}
-                    onClick={() => setLoginOpen(false)}
-                  >
-                    <span>Login as Buyer</span>
-                    <ArrowUpRight size={16} />
-                  </Link>
+                    <span className={styles.dropdownLabel}>Sign in as</span>
+                    <Link
+                      href="/login/seller"
+                      role="menuitem"
+                      className={styles.dropdownLink}
+                      onClick={() => setLoginOpen(false)}
+                    >
+                      <span>Login as Seller</span>
+                      <ArrowUpRight size={16} />
+                    </Link>
+                    <Link
+                      href="/login/buyer"
+                      role="menuitem"
+                      className={styles.dropdownLink}
+                      onClick={() => setLoginOpen(false)}
+                    >
+                      <span>Login as Buyer</span>
+                      <ArrowUpRight size={16} />
+                    </Link>
 
-                  <div className={styles.divider} />
-                  <span className={styles.dropdownLabel}>New here?</span>
-                  <Link
-                    href="/register?role=seller"
-                    role="menuitem"
-                    className={styles.dropdownLink}
-                    onClick={() => setLoginOpen(false)}
-                  >
-                    <span>Register as Seller</span>
-                    <ArrowUpRight size={16} />
-                  </Link>
-                  <Link
-                    href="/register?role=buyer"
-                    role="menuitem"
-                    className={styles.dropdownLink}
-                    onClick={() => setLoginOpen(false)}
-                  >
-                    <span>Register as Buyer</span>
-                    <ArrowUpRight size={16} />
-                  </Link>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                    <div className={styles.divider} />
+                    <span className={styles.dropdownLabel}>New here?</span>
+                    <Link
+                      href="/register?role=seller"
+                      role="menuitem"
+                      className={styles.dropdownLink}
+                      onClick={() => setLoginOpen(false)}
+                    >
+                      <span>Register as Seller</span>
+                      <ArrowUpRight size={16} />
+                    </Link>
+                    <Link
+                      href="/register?role=buyer"
+                      role="menuitem"
+                      className={styles.dropdownLink}
+                      onClick={() => setLoginOpen(false)}
+                    >
+                      <span>Register as Buyer</span>
+                      <ArrowUpRight size={16} />
+                    </Link>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
 
           <button
             type="button"
@@ -214,22 +258,57 @@ export function Navbar() {
               </div>
             </div>
 
-            <div className={styles.mobileAuth}>
-              <Link
-                href="/login/seller"
-                className="btn btn--primary"
-                onClick={() => setMobileOpen(false)}
-              >
-                Login as Seller
-              </Link>
-              <Link
-                href="/login/buyer"
-                className="btn btn--strong"
-                onClick={() => setMobileOpen(false)}
-              >
-                Login as Buyer
-              </Link>
-            </div>
+            {user && role ? (
+              <div className={styles.mobileAuth}>
+                <Link
+                  href={`/${role}`}
+                  className="btn btn--primary"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <LayoutDashboard size={16} />
+                  {user.name} ({role}) Dashboard
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  onClick={handleLogout}
+                >
+                  <LogOut size={16} />
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className={styles.mobileAuth}>
+                <Link
+                  href="/login/seller"
+                  className="btn btn--primary"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Login as Seller
+                </Link>
+                <Link
+                  href="/login/buyer"
+                  className="btn btn--strong"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Login as Buyer
+                </Link>
+                <Link
+                  href="/register?role=seller"
+                  className="btn btn--ghost"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Register as Seller
+                </Link>
+                <Link
+                  href="/register?role=buyer"
+                  className="btn btn--ghost"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Register as Buyer
+                </Link>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

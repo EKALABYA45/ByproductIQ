@@ -1,0 +1,89 @@
+@use '../../styles/tokens' as *;
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.progressMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.barTrack {
+  width: 100%;
+  height: 10px;
+  border-radius: $radius-pill;
+  border: 2px solid var(--border);
+  background-color: var(--surface-alt);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  background-color: var(--accent);
+  transition: width 0.28s ease;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.stepBtn {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background-color: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: left;
+  font-size: 0.84rem;
+  font-weight: 700;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.72;
+  }
+}
+
+.current {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 3px 3px 0 var(--border);
+}
+
+.done {
+  background-color: var(--surface-alt);
+  opacity: 1 !important;
+}
+
+.num {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--border);
+  background-color: var(--surface);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

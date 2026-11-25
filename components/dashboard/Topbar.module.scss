@@ -1,0 +1,211 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  min-height: 70px;
+  padding: 0.65rem clamp(1rem, 2.5vw, 1.75rem);
+  background-color: var(--bg);
+  border-bottom: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.searchForm {
+  position: relative;
+  flex: 1;
+  max-width: 440px;
+
+  input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.9rem 0.55rem 2.4rem;
+    border-radius: $radius-pill;
+    border: 2px solid var(--border);
+    background-color: var(--surface);
+    font-size: 0.92rem;
+  }
+}
+
+.searchIcon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.menuWrap {
+  position: relative;
+}
+
+.iconBtn {
+  position: relative;
+  @include touch-target(44px);
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background-color: var(--surface);
+  box-shadow: 2px 2px 0 var(--border);
+  display: grid;
+  place-items: center;
+}
+
+.dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background-color: var(--accent-pop);
+  border: 1.5px solid var(--border);
+}
+
+.profileBtn {
+  min-height: 44px;
+  padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+  border-radius: $radius-pill;
+  border: 2px solid var(--border);
+  background-color: var(--surface);
+  box-shadow: 2px 2px 0 var(--border);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border: 1.5px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.profileName {
+  display: none;
+  font-weight: 700;
+  font-size: 0.88rem;
+
+  @include respond(md) {
+    display: inline;
+  }
+}
+
+.dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(310px, calc(100vw - 2rem));
+  @include brutal-card($radius-md);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 80;
+}
+
+.dropHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.demoTag {
+  padding: 0.15rem 0.45rem;
+  border-radius: 9999px;
+  background-color: #ffd23f;
+  color: #1b2a26;
+  border: 1px solid #1b2a26;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.notifItem {
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background-color: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.84rem;
+
+  p {
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+  }
+}
+
+.time {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.dropProfileMeta {
+  padding: 0.45rem 0.55rem;
+  border-bottom: 1.5px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.84rem;
+
+  span {
+    color: var(--ink-muted);
+    font-size: 0.78rem;
+  }
+}
+
+.rolePill {
+  align-self: flex-start;
+  margin-top: 0.2rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  color: var(--accent-ink) !important;
+  border: 1.5px solid var(--border);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem !important;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.menuLink {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background-color: var(--surface-alt);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-align: left;
+
+  &:hover {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+}

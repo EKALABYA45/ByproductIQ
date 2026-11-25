@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { useTheme } from '@/lib/theme/ThemeProvider';
 import { CursorSprite, THEME_SPRITE_SETS } from './cursorSprites';
@@ -17,7 +18,7 @@ function detectCursorVariant(target: EventTarget | null): CursorVariant {
   if (imageTarget) return 'image';
 
   const textTarget = target.closest(
-    'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable="true"]'
+    'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable="true"], [data-cursor="text"]'
   );
   if (textTarget) return 'text';
 
@@ -31,6 +32,7 @@ function detectCursorVariant(target: EventTarget | null): CursorVariant {
 
 export function RecycledCursor() {
   const { theme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [variant, setVariant] = useState<CursorVariant>('default');
@@ -52,6 +54,7 @@ export function RecycledCursor() {
     const updateCapabilities = () => {
       const isFine = pointerQuery.matches;
       const isReduced = motionQuery.matches;
+      setMounted(true);
       setEnabled(isFine);
       setReducedMotion(isReduced);
 
@@ -62,11 +65,12 @@ export function RecycledCursor() {
       }
     };
 
-    updateCapabilities();
+    const frame = window.requestAnimationFrame(updateCapabilities);
     pointerQuery.addEventListener('change', updateCapabilities);
     motionQuery.addEventListener('change', updateCapabilities);
 
     return () => {
+      window.cancelAnimationFrame(frame);
       document.documentElement.classList.remove('has-custom-cursor');
       pointerQuery.removeEventListener('change', updateCapabilities);
       motionQuery.removeEventListener('change', updateCapabilities);
@@ -74,10 +78,30 @@ export function RecycledCursor() {
   }, []);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !mounted) return;
 
     const mainEl = mainRef.current;
     if (!mainEl) return;
+
+    const syncVariantFromTarget = (target: EventTarget | null) => {
+      const nextVariant = detectCursorVariant(target);
+      if (nextVariant !== variantRef.current) {
+        variantRef.current = nextVariant;
+        setVariant(nextVariant);
+      }
+    };
+
+    const onMouseOver = (e: MouseEvent) => syncVariantFromTarget(e.target);
+    const onMouseOut = (e: MouseEvent) => {
+      if (!e.relatedTarget) {
+        if (variantRef.current !== 'default') {
+          variantRef.current = 'default';
+          setVariant('default');
+        }
+        return;
+      }
+      syncVariantFromTarget(e.relatedTarget);
+    };
 
     if (reducedMotion) {
       const onMoveSimple = (e: PointerEvent) => {
@@ -86,11 +110,16 @@ export function RecycledCursor() {
           setVisible(true);
         }
         mainEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+        syncVariantFromTarget(e.target);
       };
 
       window.addEventListener('pointermove', onMoveSimple, { passive: true });
+      document.addEventListener('mouseover', onMouseOver, { passive: true });
+      document.addEventListener('mouseout', onMouseOut, { passive: true });
       return () => {
         window.removeEventListener('pointermove', onMoveSimple);
+        document.removeEventListener('mouseover', onMouseOver);
+        document.removeEventListener('mouseout', onMouseOut);
       };
     }
 
@@ -147,36 +176,40 @@ export function RecycledCursor() {
         ctrl.rot((idx % 2 === 0 ? 10 : -10) + velocitySpin * (1 + idx * 0.1));
       });
 
-      const nextVariant = detectCursorVariant(e.target);
-      if (nextVariant !== variantRef.current) {
-        variantRef.current = nextVariant;
-        setVariant(nextVariant);
-      }
+      syncVariantFromTarget(e.target);
     };
 
     const onPointerDown = () => setIsPressed(true);
     const onPointerUp = () => setIsPressed(false);
+    const onBlur = () => setIsPressed(false);
     const onMouseLeave = () => {
       visibleRef.current = false;
       setVisible(false);
+      setIsPressed(false);
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('mouseover', onMouseOver, { passive: true });
+    document.addEventListener('mouseout', onMouseOut, { passive: true });
     document.addEventListener('mouseleave', onMouseLeave);
 
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('mouseover', onMouseOver);
+      document.removeEventListener('mouseout', onMouseOut);
       document.removeEventListener('mouseleave', onMouseLeave);
     };
-  }, [enabled, reducedMotion, sprites]);
+  }, [enabled, mounted, reducedMotion, sprites]);
 
   // Squish bottle-cap animation when hovering or pressing buttons
   useEffect(() => {
-    if (!enabled || reducedMotion || variant !== 'button' || !capRef.current) {
+    if (!enabled || !mounted || reducedMotion || variant !== 'button' || !capRef.current) {
       return;
     }
 
@@ -187,13 +220,13 @@ export function RecycledCursor() {
       duration: 0.24,
       ease: 'back.out(2.2)',
     });
-  }, [enabled, reducedMotion, variant, isPressed]);
+  }, [enabled, mounted, reducedMotion, variant, isPressed]);
 
-  if (!enabled) {
+  if (!enabled || !mounted || typeof document === 'undefined') {
     return null;
   }
 
-  return (
+  return createPortal(
     <div
       className={styles.cursorLayer}
       aria-hidden="true"
@@ -237,6 +270,7 @@ export function RecycledCursor() {
           />
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -1,0 +1,219 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/mixins' as *;
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.tabBtn {
+  min-height: 46px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background-color: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-weight: 700;
+}
+
+.tabActive {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 3px 3px 0 var(--border);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rowBetween {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.muted {
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+
+.safetyBanner {
+  padding: 0.9rem 1rem;
+  border-radius: $radius-md;
+  border: 2px solid var(--accent-pop);
+  background-color: rgba(255, 79, 154, 0.14);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.safetyTipsAmber {
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  border: 1.5px solid #c99700;
+  background-color: rgba(255, 210, 63, 0.18);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.disclaimer {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1.5px dashed var(--border);
+  background-color: var(--surface-alt);
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+}
+
+.inputsGrid {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+}
+
+.resultsBox {
+  @include brutal-card;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.metricsGrid {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.metric {
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background-color: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+
+  span {
+    font-family: var(--font-mono), monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  strong {
+    font-family: var(--font-display), sans-serif;
+    font-size: 1.1rem;
+  }
+}
+
+.reasonBox {
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--accent-pop);
+  background-color: rgba(255, 79, 154, 0.12);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.chartBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.svgBar {
+  border-radius: $radius-pill;
+  border: 2px solid var(--border);
+  overflow: hidden;
+  background-color: var(--surface-alt);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.78rem;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  i {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    display: inline-block;
+  }
+}
+
+.howBox {
+  @include brutal-card($radius-md);
+  overflow: hidden;
+}
+
+.howToggle {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border: 0;
+  background-color: var(--surface-alt);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.howBody {
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+
+  ul {
+    margin: 0.25rem 0 0;
+    padding-left: 1.15rem;
+  }
+}
+
+.channelsBox {
+  @include brutal-card($radius-md);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.channelList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.channelItem {
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background-color: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.88rem;
+}
