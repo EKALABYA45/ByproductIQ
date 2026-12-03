@@ -65,3 +65,20 @@
   text-transform: uppercase;
   pointer-events: none;
 }
+
+.aiBadge {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 0.65rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: $radius-pill;
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  box-shadow: 2px 2px 0 var(--border);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}

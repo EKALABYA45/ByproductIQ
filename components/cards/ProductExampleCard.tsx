@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { AlertTriangle, Recycle } from 'lucide-react';
 import { ProductExample } from '@/lib/data/landingContent';
 import { ShaderImageHover } from '@/components/three/ShaderImageHover';
+import { hasManifestImage } from '@/src/data/imageManifestHelper';
+import { isAiGeneratedImage } from '@/src/data/aiImageNames';
 import styles from './ProductExampleCard.module.scss';
 
 function buildBlurPlaceholder(c1: string, c2: string): string {
@@ -14,14 +16,18 @@ function buildBlurPlaceholder(c1: string, c2: string): string {
 
 export function ProductExampleCard({ item }: { item: ProductExample }) {
   const [imgError, setImgError] = useState(false);
+  const srcPath = `/products/${item.slug}.jpg`;
+  const hasFile = hasManifestImage(srcPath);
+  const showImage = hasFile && !imgError;
+  const showAiBadge = showImage && isAiGeneratedImage(srcPath);
 
   return (
     <article className={styles.card}>
       <div className={styles.mediaWrap} data-cursor="view">
         <ShaderImageHover colors={item.gradient}>
-          {!imgError ? (
+          {showImage ? (
             <Image
-              src={`/products/${item.slug}.jpg`}
+              src={srcPath}
               alt={`${item.title} made from ${item.sourceMaterial}`}
               fill
               sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 30vw"
@@ -49,6 +55,10 @@ export function ProductExampleCard({ item }: { item: ProductExample }) {
         <div className={styles.badgeOverlay}>
           {item.isDemo && <span className={styles.demoBadge}>Sample data</span>}
         </div>
+
+        {showAiBadge && (
+          <span className={styles.aiImageBadge}>AI-generated image</span>
+        )}
       </div>
 
       <div className={styles.body}>

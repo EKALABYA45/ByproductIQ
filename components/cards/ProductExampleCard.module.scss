@@ -90,6 +90,24 @@
   text-transform: uppercase;
 }
 
+.aiImageBadge {
+  position: absolute;
+  bottom: 0.65rem;
+  left: 0.75rem;
+  z-index: 4;
+  padding: 0.18rem 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  box-shadow: 2px 2px 0 var(--border);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
 .body {
   padding: 1.15rem;
   display: flex;

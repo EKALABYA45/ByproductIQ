@@ -86,7 +86,7 @@ export default function SellerOverviewPage() {
         <StatTile
           label="Enquiries"
           value={enquiries.length}
-          hint={`${enquiries.filter((e) => e.status === 'pending').length} pending reply`}
+          hint={`${enquiries.filter((e) => e.status === 'pending' || e.status === 'sent').length} awaiting reply`}
           icon={<Inbox size={18} />}
           accent="pop"
         />

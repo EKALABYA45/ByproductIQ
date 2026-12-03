@@ -15,6 +15,15 @@ declare module '@/src/data/materials' {
   export const MATERIALS_LIBRARY: MaterialRecord[];
 }
 
+declare module '@/src/data/aiImageNames' {
+  export const AI_IMAGE_NAMES: string[];
+  export function isAiGeneratedImage(src?: string | null): boolean;
+}
+
+declare module '@/src/data/imageManifestHelper' {
+  export function hasManifestImage(src?: string | null): boolean;
+}
+
 declare module '@/src/services/authService' {
   export interface NotificationItem {
     id: string;

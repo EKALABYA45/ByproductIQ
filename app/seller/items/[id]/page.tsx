@@ -7,6 +7,7 @@ import { ArrowLeft, Save, Sparkles } from 'lucide-react';
 import { useToast } from '@/components/providers/ToastProvider';
 import { FormField } from '@/components/ui/FormField';
 import { SmartImage } from '@/components/ui/SmartImage';
+import { isAiGeneratedImage } from '@/src/data/aiImageNames';
 import { CITIES, MATERIAL_CATEGORIES } from '@/src/data/materials';
 import { getListingById, updateListing } from '@/src/services/listingService';
 import type { ListingItem } from '@/src/types/domain';
@@ -216,6 +217,7 @@ function SellerItemDetailClient() {
               alt={item.title}
               gradient={item.gradient}
               badgeText={item.isDemo ? 'Sample data' : undefined}
+              aiGenerated={isAiGeneratedImage(item.photos?.[0])}
             />
           </div>
           <p className={styles.muted}>

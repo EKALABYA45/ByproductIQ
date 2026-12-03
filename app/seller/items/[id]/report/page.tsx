@@ -17,6 +17,8 @@ import { IdeaCard } from '@/components/cards/IdeaCard';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CardSkeleton } from '@/components/ui/Skeleton';
+import { SmartImage } from '@/components/ui/SmartImage';
+import { isAiGeneratedImage } from '@/src/data/aiImageNames';
 import { getListingById, updateListing } from '@/src/services/listingService';
 import { analyse, getSavedReport } from '@/src/services/aiService';
 import { createEnquiry } from '@/src/services/enquiryService';
@@ -132,6 +134,43 @@ function SellerAiReportClient() {
         </div>
       ) : (
         <>
+          {listing && (
+            <section className={styles.panel}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
+                <div
+                  style={{
+                    width: 160,
+                    aspectRatio: '4 / 3',
+                    borderRadius: 12,
+                    overflow: 'hidden',
+                    border: '2px solid var(--border)',
+                    flexShrink: 0,
+                  }}
+                >
+                  <SmartImage
+                    src={listing.photos?.[0]}
+                    alt={listing.title}
+                    gradient={listing.gradient}
+                    badgeText={listing.isDemo ? 'Sample data' : undefined}
+                    aiGenerated={isAiGeneratedImage(listing.photos?.[0])}
+                    sizes="160px"
+                  />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', flex: 1, minWidth: 200 }}>
+                  <span className="eyebrow">
+                    {listing.category} &bull; {listing.city}
+                  </span>
+                  <strong className="display-md" style={{ fontSize: '1.18rem' }}>
+                    {listing.materialName}
+                  </strong>
+                  <p className={styles.muted}>
+                    {listing.quantity} {listing.unit} &bull; {listing.condition} &bull; {listing.frequency}
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
+
           {report.isHazardous ? (
             <div className={styles.safetyBanner} role="alert">
               <AlertTriangle size={22} style={{ flexShrink: 0, marginTop: 2 }} />

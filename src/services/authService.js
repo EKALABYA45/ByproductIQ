@@ -1,6 +1,13 @@
-import { DEMO_SELLERS } from '@/src/data/sellers';
-import { DEMO_BUYERS } from '@/src/data/buyers';
-import { STORAGE_KEYS, readJson, writeJson, removeKey } from './storageHelper';
+import {
+  SEED_VERSION,
+  STORAGE_KEYS,
+  readJson,
+  writeJson,
+  removeKey,
+} from './storageHelper';
+import { ensureSeedSynced } from './seedSync';
+
+export { SEED_VERSION };
 
 /**
  * Auth & User Profile Service (localStorage prototype).
@@ -14,13 +21,7 @@ import { STORAGE_KEYS, readJson, writeJson, removeKey } from './storageHelper';
  */
 
 function ensureUsersSeeded() {
-  const existing = readJson(STORAGE_KEYS.USERS, null);
-  if (Array.isArray(existing) && existing.length > 0) {
-    return existing;
-  }
-  const seeded = [...DEMO_SELLERS, ...DEMO_BUYERS];
-  writeJson(STORAGE_KEYS.USERS, seeded);
-  return seeded;
+  return ensureSeedSynced().users;
 }
 
 function sanitizeUser(user) {
@@ -163,6 +164,64 @@ export function getUserById(userId) {
 
 export function getNotificationsForUser(user) {
   if (!user) return [];
+  if (user.id === 'seller-rakesh') {
+    return [
+      {
+        id: 'notif-rk1',
+        title: 'Enquiry from Ananya Das (Cuttack)',
+        detail: 'Requested 20 kg of Colourful Tailoring Fabric Scraps.',
+        time: '1h ago',
+        href: '/seller/enquiries',
+        isDemo: true,
+      },
+      {
+        id: 'notif-rk2',
+        title: 'New enquiry on Clean PET Plastic Bottles',
+        detail: 'Ananya Das requested 30 kg for a botanical installation.',
+        time: '1d ago',
+        href: '/seller/enquiries',
+        isDemo: true,
+      },
+      {
+        id: 'notif-rk3',
+        title: 'Accepted pickup: Old Car Tyres',
+        detail: '25 pieces confirmed with Ananya Das at Bhubaneswar yard.',
+        time: '2d ago',
+        href: '/seller/enquiries',
+        isDemo: true,
+      },
+    ];
+  }
+
+  if (user.id === 'buyer-ananya') {
+    return [
+      {
+        id: 'notif-an1',
+        title: 'Enquiry accepted: Old Car Tyres',
+        detail: 'Rakesh Nayak unlocked phone & WhatsApp pickup details.',
+        time: '2h ago',
+        href: '/buyer/enquiries',
+        isDemo: true,
+      },
+      {
+        id: 'notif-an2',
+        title: 'New Bhubaneswar match: Glass Bottles',
+        detail: '150 washed & crated bottles listed by Rakesh Nayak.',
+        time: '1d ago',
+        href: '/buyer/listing/lst-rakesh-5',
+        isDemo: true,
+      },
+      {
+        id: 'notif-an3',
+        title: 'Saved listing update: Fabric Scraps',
+        detail: 'Negotiable rate available for artisan groups (35 kg).',
+        time: '2d ago',
+        href: '/buyer/listing/lst-rakesh-6',
+        isDemo: true,
+      },
+    ];
+  }
+
   if (user.role === 'seller') {
     return [
       {

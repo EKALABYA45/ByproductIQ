@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Send } from 'lucide-react';
+import { Mail, MessageCircle, Phone, Send } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
@@ -10,6 +10,7 @@ import {
   getEnquiriesForBuyer,
   sendMessage,
 } from '@/src/services/enquiryService';
+import { getUserById } from '@/src/services/authService';
 import type { EnquiryItem } from '@/src/types/domain';
 import styles from '@/components/dashboard/dashboardPages.module.scss';
 
@@ -33,8 +34,15 @@ export default function BuyerEnquiriesPage() {
   }, [reload]);
 
   const filtered =
-    filter === 'all' ? enquiries : enquiries.filter((e) => e.status === filter);
+    filter === 'all'
+      ? enquiries
+      : filter === 'sent'
+        ? enquiries.filter((e) => e.status === 'sent' || e.status === 'pending')
+        : enquiries.filter((e) => e.status === filter);
   const active = filtered.find((e) => e.id === selectedId) || filtered[0] || null;
+  const acceptedSeller =
+    active && active.status === 'accepted' ? getUserById(active.sellerId) : null;
+  const acceptedPhoneDigits = (acceptedSeller?.phone || '+91 90000 00000').replace(/\D/g, '');
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,7 +61,7 @@ export default function BuyerEnquiriesPage() {
         </div>
 
         <div className={styles.pillToggle} role="group" aria-label="Filter enquiries by status">
-          {(['all', 'pending', 'accepted', 'declined'] as const).map((status) => (
+          {(['all', 'sent', 'accepted', 'declined'] as const).map((status) => (
             <button
               key={status}
               type="button"
@@ -117,6 +125,36 @@ export default function BuyerEnquiriesPage() {
                   </Link>
                 </div>
               </div>
+
+              {active.status === 'accepted' && acceptedSeller && (
+                <div className={styles.disclaimerBox} style={{ borderStyle: 'solid' }}>
+                  <div className={styles.panelHead} style={{ marginBottom: '0.5rem' }}>
+                    <span className="eyebrow">Seller Contact Unlocked</span>
+                    <EvidenceBadge label="Accepted enquiry" tone="general" />
+                  </div>
+                  <div className={styles.inlineActionRow} style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div className={styles.inlineActionRow} style={{ gap: '1rem' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <Phone size={14} /> <strong>{acceptedSeller.phone}</strong>
+                      </span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <Mail size={14} /> <strong>{acceptedSeller.email}</strong>
+                      </span>
+                    </div>
+                    <a
+                      href={`https://wa.me/${acceptedPhoneDigits}?text=${encodeURIComponent(
+                        `Hi ${acceptedSeller.name}, following up on our accepted ByproductIQ enquiry for "${active.listingTitle}".`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn--primary"
+                    >
+                      <MessageCircle size={15} />
+                      WhatsApp
+                    </a>
+                  </div>
+                </div>
+              )}
 
               <div className={styles.messagesBox}>
                 {active.messages.map((msg) => {

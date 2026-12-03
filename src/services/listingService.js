@@ -1,5 +1,6 @@
-import { DEMO_LISTINGS, INITIAL_SAVED_IDS_BY_BUYER } from '@/src/data/listings';
 import { STORAGE_KEYS, readJson, writeJson, removeKey } from './storageHelper';
+import { ensureSeedSynced } from './seedSync';
+import { doesBuyerMatchCategory } from './categoryMatcher';
 
 /**
  * Material Listings & Saved Items Service (localStorage prototype).
@@ -11,21 +12,11 @@ import { STORAGE_KEYS, readJson, writeJson, removeKey } from './storageHelper';
  */
 
 function ensureListingsSeeded() {
-  const existing = readJson(STORAGE_KEYS.LISTINGS, null);
-  if (Array.isArray(existing) && existing.length > 0) {
-    return existing;
-  }
-  writeJson(STORAGE_KEYS.LISTINGS, DEMO_LISTINGS);
-  return DEMO_LISTINGS;
+  return ensureSeedSynced().listings;
 }
 
 function ensureSavedSeeded() {
-  const existing = readJson(STORAGE_KEYS.SAVED, null);
-  if (existing && typeof existing === 'object') {
-    return existing;
-  }
-  writeJson(STORAGE_KEYS.SAVED, INITIAL_SAVED_IDS_BY_BUYER);
-  return INITIAL_SAVED_IDS_BY_BUYER;
+  return ensureSeedSynced().saved;
 }
 
 export function getListings(filters = {}) {
@@ -243,7 +234,7 @@ export function getRecommendedForBuyer(buyer) {
 
   const scored = active.map((item) => {
     let score = 0;
-    if (interests.includes(item.category)) score += 3;
+    if (doesBuyerMatchCategory(interests, item.category)) score += 3;
     if (city && item.city.toLowerCase() === city) score += 2;
     return { item, score };
   });

@@ -3,8 +3,11 @@
  * Pages and components never touch localStorage directly.
  */
 
+export const SEED_VERSION = 2;
+
 export const STORAGE_KEYS = {
   SESSION: 'byproductiq_proto_session_v1',
+  SEED_VERSION: 'byproductiq_proto_seed_version',
   USERS: 'byproductiq_proto_users_v1',
   LISTINGS: 'byproductiq_proto_listings_v1',
   ENQUIRIES: 'byproductiq_proto_enquiries_v1',

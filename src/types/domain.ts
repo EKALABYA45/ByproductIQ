@@ -13,6 +13,7 @@ export interface UserProfile {
   buyerType?: string;
   interests?: string[];
   isDemo: boolean;
+  isTeamTestAccount?: boolean;
   createdAt: string;
 }
 
@@ -60,7 +61,7 @@ export interface EnquiryItem {
   buyerName: string;
   buyerCity: string;
   requestedQuantity: string;
-  status: 'pending' | 'accepted' | 'declined';
+  status: 'pending' | 'sent' | 'accepted' | 'declined';
   unreadForSeller: boolean;
   unreadForBuyer: boolean;
   isDemo: boolean;
@@ -105,6 +106,7 @@ export interface MaterialRecord {
   name: string;
   category: string;
   aliases: string[];
+  photo?: string;
   hazardLevel: string;
   safetyNote: string;
   buyerTypes: string[];

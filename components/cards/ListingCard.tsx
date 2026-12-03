@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Heart, MapPin, Sparkles, ArrowRight } from 'lucide-react';
 import { SmartImage } from '@/components/ui/SmartImage';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
+import { isAiGeneratedImage } from '@/src/data/aiImageNames';
 import type { ListingItem } from '@/src/types/domain';
 import styles from './ListingCard.module.scss';
 
@@ -38,6 +39,7 @@ export function ListingCard({
           alt={listing.title}
           gradient={listing.gradient}
           badgeText={listing.isDemo ? 'Sample data' : undefined}
+          aiGenerated={isAiGeneratedImage(listing.photos?.[0])}
         />
 
         {onToggleSave && (

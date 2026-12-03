@@ -117,7 +117,7 @@ export default function BuyerProfilePage() {
           hint="Drives seller matching and your Overview recommendations."
         >
           <div className={styles.suggestionChips}>
-            {MATERIAL_CATEGORIES.map((cat) => {
+            {Array.from(new Set([...interests, ...MATERIAL_CATEGORIES])).map((cat) => {
               const active = interests.includes(cat);
               return (
                 <button

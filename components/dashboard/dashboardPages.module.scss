@@ -229,7 +229,8 @@
 }
 
 .status_paused,
-.status_pending {
+.status_pending,
+.status_sent {
   background-color: var(--accent-warm);
   color: #1b2a26;
 }

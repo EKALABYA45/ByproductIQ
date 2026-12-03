@@ -4,7 +4,9 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, ArrowRight, Search } from 'lucide-react';
 import { MATERIALS_LIBRARY, MATERIAL_CATEGORIES } from '@/src/data/materials';
+import { isAiGeneratedImage } from '@/src/data/aiImageNames';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
+import { SmartImage } from '@/components/ui/SmartImage';
 import styles from './materials.module.scss';
 
 export default function MaterialsDirectoryPage() {
@@ -77,6 +79,22 @@ export default function MaterialsDirectoryPage() {
       <div className={styles.grid}>
         {filtered.map((mat) => (
           <article key={mat.slug} className={styles.card}>
+            {mat.photo && (
+              <div
+                style={{
+                  aspectRatio: '16 / 9',
+                  borderRadius: 12,
+                  overflow: 'hidden',
+                  border: '2px solid var(--border)',
+                }}
+              >
+                <SmartImage
+                  src={mat.photo}
+                  alt={mat.name}
+                  aiGenerated={isAiGeneratedImage(mat.photo)}
+                />
+              </div>
+            )}
             <div className={styles.cardTop}>
               <span className="eyebrow">{mat.category}</span>
               <EvidenceBadge

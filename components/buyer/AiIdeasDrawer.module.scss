@@ -1,6 +1,37 @@
 @use '../../styles/tokens' as *;
 @use '../../styles/mixins' as *;
 
+.drawerPreview {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem;
+  border-radius: $radius-md;
+  border: 2px solid var(--border);
+  background-color: var(--surface);
+}
+
+.drawerThumb {
+  width: 112px;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  flex-shrink: 0;
+}
+
+.drawerMeta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+
+  strong {
+    font-family: var(--font-display), sans-serif;
+    font-size: 1rem;
+  }
+}
+
 .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;

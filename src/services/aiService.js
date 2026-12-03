@@ -1,6 +1,7 @@
 import { MATERIALS_LIBRARY } from '@/src/data/materials';
 import { getAllBuyers } from './authService';
 import { STORAGE_KEYS, readJson, writeJson } from './storageHelper';
+import { doesBuyerMatchCategory } from './categoryMatcher';
 
 /**
  * Simulated AI Suggestion Engine (local library matcher, replaceable later).
@@ -125,8 +126,8 @@ export function matchRegisteredBuyersForListing(listing) {
   const category = listing?.category || '';
   const city = (listing?.city || '').toLowerCase();
 
-  const interested = buyers.filter(
-    (b) => Array.isArray(b.interests) && b.interests.includes(category)
+  const interested = buyers.filter((b) =>
+    doesBuyerMatchCategory(b.interests, category)
   );
 
   // Prioritise category + same city, then category match in other cities

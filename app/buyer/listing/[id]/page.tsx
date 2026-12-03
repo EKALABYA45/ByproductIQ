@@ -18,6 +18,7 @@ import { useToast } from '@/components/providers/ToastProvider';
 import { useChatListingContext } from '@/components/providers/ChatContextProvider';
 import { SmartImage } from '@/components/ui/SmartImage';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
+import { isAiGeneratedImage } from '@/src/data/aiImageNames';
 import { Modal } from '@/components/ui/Modal';
 import { FormField } from '@/components/ui/FormField';
 import { AiIdeasDrawer } from '@/components/buyer/AiIdeasDrawer';
@@ -27,7 +28,7 @@ import {
   toggleSave,
 } from '@/src/services/listingService';
 import { getUserById } from '@/src/services/authService';
-import { createEnquiry } from '@/src/services/enquiryService';
+import { createEnquiry, getEnquiriesForBuyer } from '@/src/services/enquiryService';
 import type { ListingItem, UserProfile } from '@/src/types/domain';
 import styles from '@/components/dashboard/dashboardPages.module.scss';
 
@@ -47,6 +48,7 @@ function BuyerListingDetailClient() {
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [reqQty, setReqQty] = useState('');
   const [message, setMessage] = useState('');
+  const [hasAcceptedEnquiry, setHasAcceptedEnquiry] = useState(false);
 
   const loadData = useCallback(() => {
     const found = getListingById(params.id);
@@ -56,6 +58,11 @@ function BuyerListingDetailClient() {
       setReqQty(`${found.quantity} ${found.unit}`);
       if (user) {
         setIsSaved(getSavedIds(user.id).includes(found.id));
+        setHasAcceptedEnquiry(
+          getEnquiriesForBuyer(user.id).some(
+            (e) => e.listingId === found.id && e.status === 'accepted'
+          )
+        );
       }
     }
     setLoaded(true);
@@ -182,6 +189,8 @@ function BuyerListingDetailClient() {
               alt={listing.title}
               gradient={listing.gradient}
               badgeText={listing.isDemo ? 'Sample data' : undefined}
+              aiGenerated={isAiGeneratedImage(photos[activePhoto])}
+              sizes="(max-width: 1024px) 95vw, 55vw"
             />
           </div>
 
@@ -272,7 +281,7 @@ function BuyerListingDetailClient() {
                     <Phone size={15} /> Phone
                   </span>
                   <strong>
-                    {seller?.showPhone === false
+                    {seller?.showPhone === false && !hasAcceptedEnquiry
                       ? 'Hidden until enquiry accepted'
                       : seller?.phone || '+91 90000 00000'}
                   </strong>

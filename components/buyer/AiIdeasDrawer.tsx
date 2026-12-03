@@ -13,7 +13,9 @@ import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
 import { FormField } from '@/components/ui/FormField';
 import { IdeaCard } from '@/components/cards/IdeaCard';
 import { CardSkeleton } from '@/components/ui/Skeleton';
+import { SmartImage } from '@/components/ui/SmartImage';
 import { useChatListingContext } from '@/components/providers/ChatContextProvider';
+import { isAiGeneratedImage } from '@/src/data/aiImageNames';
 import { analyse, getSavedReport } from '@/src/services/aiService';
 import {
   HYPOTHESIS_SALES_CHANNELS,
@@ -138,6 +140,29 @@ export function AiIdeasDrawer({ listing, open, onClose }: AiIdeasDrawerProps) {
       }
       width={720}
     >
+      {listing && (
+        <div className={styles.drawerPreview}>
+          <div className={styles.drawerThumb}>
+            <SmartImage
+              src={listing.photos?.[0]}
+              alt={listing.title}
+              gradient={listing.gradient}
+              badgeText={listing.isDemo ? 'Sample data' : undefined}
+              aiGenerated={isAiGeneratedImage(listing.photos?.[0])}
+              sizes="180px"
+            />
+          </div>
+          <div className={styles.drawerMeta}>
+            <span className="eyebrow">{listing.category}</span>
+            <strong>{listing.materialName}</strong>
+            <span className={styles.muted}>
+              {listing.quantity} {listing.unit} &bull; {listing.condition} &bull;{' '}
+              {listing.city}
+            </span>
+          </div>
+        </div>
+      )}
+
       <div className={styles.tabs} role="tablist" aria-label="AI Ideas and Unit Economics">
         <button
           type="button"

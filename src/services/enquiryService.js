@@ -1,5 +1,5 @@
-import { DEMO_ENQUIRIES } from '@/src/data/enquiries';
-import { STORAGE_KEYS, readJson, writeJson } from './storageHelper';
+import { STORAGE_KEYS, writeJson } from './storageHelper';
+import { ensureSeedSynced } from './seedSync';
 
 /**
  * Buyer-Seller Enquiry & Messaging Service (localStorage prototype).
@@ -10,12 +10,7 @@ import { STORAGE_KEYS, readJson, writeJson } from './storageHelper';
  */
 
 function ensureEnquiriesSeeded() {
-  const existing = readJson(STORAGE_KEYS.ENQUIRIES, null);
-  if (Array.isArray(existing) && existing.length > 0) {
-    return existing;
-  }
-  writeJson(STORAGE_KEYS.ENQUIRIES, DEMO_ENQUIRIES);
-  return DEMO_ENQUIRIES;
+  return ensureSeedSynced().enquiries;
 }
 
 export function getEnquiriesForSeller(sellerId) {
@@ -47,7 +42,7 @@ export function createEnquiry({ listing, buyer, requestedQuantity, message, init
     buyerName: buyer.name,
     buyerCity: buyer.city || 'India',
     requestedQuantity: requestedQuantity || `${listing.quantity} ${listing.unit}`,
-    status: 'pending',
+    status: 'sent',
     unreadForSeller: initiatorRole === 'buyer',
     unreadForBuyer: initiatorRole === 'seller',
     isDemo: Boolean(buyer.isDemo || listing.isDemo),

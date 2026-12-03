@@ -3,9 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/make-image-manifest.mjs",
     "dev": "next dev",
     "dev:server": "node server/dev-server.js",
     "dev:all": "concurrently -n next,chat -c green,blue \"npm run dev\" \"npm run dev:server\"",
+    "prebuild": "node scripts/make-image-manifest.mjs",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint"

@@ -8,6 +8,7 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { useToast } from '@/components/providers/ToastProvider';
 import { SmartImage } from '@/components/ui/SmartImage';
 import { DataTable, DataColumn } from '@/components/dashboard/DataTable';
+import { isAiGeneratedImage } from '@/src/data/aiImageNames';
 import { Modal } from '@/components/ui/Modal';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
@@ -198,6 +199,7 @@ function SellerItemsClient() {
                   alt={item.title}
                   gradient={item.gradient}
                   badgeText={item.isDemo ? 'Sample data' : undefined}
+                  aiGenerated={isAiGeneratedImage(item.photos?.[0])}
                 />
               </div>
 

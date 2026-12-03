@@ -111,7 +111,7 @@ export default function SellerEnquiriesPage() {
                 {active.isDemo && <EvidenceBadge label="Sample data" tone="sample" />}
               </div>
 
-              {active.status === 'pending' && (
+              {(active.status === 'pending' || active.status === 'sent') && (
                 <div className={styles.inlineActionRow}>
                   <button
                     type="button"
