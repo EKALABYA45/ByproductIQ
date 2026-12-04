@@ -24,6 +24,10 @@ declare module '@/src/data/imageManifestHelper' {
   export function hasManifestImage(src?: string | null): boolean;
 }
 
+declare module '@/src/data/listingPhotoResolver' {
+  export function resolveListingPhoto(listing?: Partial<ListingItem> | null): string | null;
+}
+
 declare module '@/src/services/authService' {
   export interface NotificationItem {
     id: string;
@@ -198,7 +202,7 @@ declare module '@/api/chat' {
 }
 
 declare module '@/api/controller/*' {
-  const controller: Record<string, (...args: any[]) => any>;
+  const controller: Record<string, (...args: unknown[]) => unknown>;
   export = controller;
 }
 

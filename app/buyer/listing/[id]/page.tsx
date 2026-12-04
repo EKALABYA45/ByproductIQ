@@ -19,6 +19,7 @@ import { useChatListingContext } from '@/components/providers/ChatContextProvide
 import { SmartImage } from '@/components/ui/SmartImage';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
 import { isAiGeneratedImage } from '@/src/data/aiImageNames';
+import { resolveListingPhoto } from '@/src/data/listingPhotoResolver';
 import { Modal } from '@/components/ui/Modal';
 import { FormField } from '@/components/ui/FormField';
 import { AiIdeasDrawer } from '@/components/buyer/AiIdeasDrawer';
@@ -137,7 +138,8 @@ function BuyerListingDetailClient() {
     }
   };
 
-  const photos = listing.photos?.length ? listing.photos : [null];
+  const resolvedFallback = resolveListingPhoto(listing);
+  const photos = listing.photos?.length ? listing.photos : [resolvedFallback];
   const priceText = listing.openToOffers
     ? 'Open to offers'
     : listing.price === 0

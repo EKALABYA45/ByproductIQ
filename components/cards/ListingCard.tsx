@@ -6,6 +6,7 @@ import { Heart, MapPin, Sparkles, ArrowRight } from 'lucide-react';
 import { SmartImage } from '@/components/ui/SmartImage';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
 import { isAiGeneratedImage } from '@/src/data/aiImageNames';
+import { resolveListingPhoto } from '@/src/data/listingPhotoResolver';
 import type { ListingItem } from '@/src/types/domain';
 import styles from './ListingCard.module.scss';
 
@@ -25,6 +26,7 @@ export function ListingCard({
   detailHref,
 }: ListingCardProps) {
   const href = detailHref || `/buyer/listing/${listing.id}`;
+  const photoSrc = resolveListingPhoto(listing);
   const priceLabel = listing.openToOffers
     ? 'Open to offers'
     : listing.price === 0
@@ -35,11 +37,11 @@ export function ListingCard({
     <article className={styles.card}>
       <div className={styles.media}>
         <SmartImage
-          src={listing.photos?.[0]}
+          src={photoSrc}
           alt={listing.title}
           gradient={listing.gradient}
           badgeText={listing.isDemo ? 'Sample data' : undefined}
-          aiGenerated={isAiGeneratedImage(listing.photos?.[0])}
+          aiGenerated={isAiGeneratedImage(photoSrc)}
         />
 
         {onToggleSave && (
