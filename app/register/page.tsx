@@ -77,6 +77,10 @@ function RegisterClient() {
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       next.email = 'Enter a valid email address.';
     }
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (!phone.trim() || phoneDigits.length < 10) {
+      next.phone = 'Enter a valid 10-digit phone number.';
+    }
     if (!city.trim()) next.city = 'City / district is required.';
     if (password.length < 6) next.password = 'Password must be at least 6 characters.';
     if (confirmPassword !== password) {
@@ -179,13 +183,14 @@ function RegisterClient() {
             />
           </FormField>
 
-          <FormField label="Phone (Optional)" htmlFor="reg-phone">
+          <FormField label="Phone" htmlFor="reg-phone" error={errors.phone} required>
             <input
               id="reg-phone"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="+91 90000 00000"
+              placeholder="+91 98765 43210"
+              required
             />
           </FormField>
         </div>

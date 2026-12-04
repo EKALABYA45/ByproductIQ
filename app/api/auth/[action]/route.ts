@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { extractBearerToken } from '@/api/controller/supabaseClient';
+import { verifySessionToken } from '@/api/middleware/authMiddleware';
 import {
   loginController,
   logoutController,
@@ -15,7 +16,11 @@ export async function GET(request: Request, context: RouteContext) {
   const token = extractBearerToken(request.headers);
 
   if (action === 'session') {
-    const result = await sessionController(token);
+    const auth = await verifySessionToken(token);
+    if (!auth.ok) {
+      return NextResponse.json(auth.payload, { status: auth.status });
+    }
+    const result = await sessionController(auth.accessToken);
     return NextResponse.json(result.payload, { status: result.status });
   }
 
@@ -49,7 +54,11 @@ export async function PATCH(request: Request, context: RouteContext) {
   const token = extractBearerToken(request.headers);
 
   if (action === 'profile') {
-    const result = await updateProfileController(token, body);
+    const auth = await verifySessionToken(token);
+    if (!auth.ok) {
+      return NextResponse.json(auth.payload, { status: auth.status });
+    }
+    const result = await updateProfileController(auth.accessToken, body);
     return NextResponse.json(result.payload, { status: result.status });
   }
 

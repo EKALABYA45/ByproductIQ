@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Save } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useToast } from '@/components/providers/ToastProvider';
@@ -19,6 +19,16 @@ export default function SellerProfilePage() {
   const [organizationName, setOrganizationName] = useState(user?.organizationName || '');
   const [showPhone, setShowPhone] = useState(Boolean(user?.showPhone ?? true));
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    setName(user.name || '');
+    setPhone(user.phone || '');
+    setCity(user.city || 'Bhubaneswar');
+    setSellerType(user.sellerType || 'Small Business / Workshop');
+    setOrganizationName(user.organizationName || '');
+    setShowPhone(Boolean(user.showPhone ?? true));
+  }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

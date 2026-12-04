@@ -50,14 +50,27 @@ export async function getSessionAsync() {
         writeJson(STORAGE_KEYS.SESSION, data.user);
         return data.user;
       }
-      if (!ok) {
-        setAccessToken(null);
-      }
+      // Token was rejected (expired or invalid) — clear session and force re-login
+      setAccessToken(null);
+      removeKey(STORAGE_KEYS.SESSION);
+      return null;
     } catch {
-      // Fall back to localStorage session if backend is unreachable
+      // If network error, keep existing session temporarily
+      return getSession();
     }
   }
-  return getSession();
+
+  const localSession = getSession();
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    String(localSession?.id || '')
+  );
+  // Real Supabase accounts must have a valid token; clear stale UUID sessions without a token
+  if (isUuid) {
+    removeKey(STORAGE_KEYS.SESSION);
+    return null;
+  }
+
+  return localSession;
 }
 
 export async function login({ email, password, expectedRole }) {
@@ -144,12 +157,49 @@ export async function logout() {
   removeKey(STORAGE_KEYS.SESSION);
 }
 
+export async function verifyPassword(email, password) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  if (!normalizedEmail || !password) {
+    return { ok: false, error: 'Please enter your password.' };
+  }
+
+  try {
+    const { ok, data } = await apiRequest('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: normalizedEmail, password }),
+    });
+    if (ok && data?.user) {
+      if (data.accessToken) setAccessToken(data.accessToken);
+      return { ok: true };
+    }
+  } catch {
+    // Fall back to local demo check if offline
+  }
+
+  const users = ensureUsersSeeded();
+  const matched = users.find(
+    (u) => u.email.toLowerCase() === normalizedEmail && u.password === password
+  );
+  if (matched) {
+    return { ok: true };
+  }
+
+  return { ok: false, error: 'Incorrect password. Please try again.' };
+}
+
 export async function updateProfile(userId, updates) {
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
     String(userId || '')
   );
 
-  if (isUuid && getAccessToken()) {
+  if (isUuid) {
+    if (!getAccessToken()) {
+      return {
+        ok: false,
+        error: 'Session token missing. Please log out and sign in again to update your profile.',
+      };
+    }
+
     try {
       const { ok, data } = await apiRequest('/api/auth/profile', {
         method: 'PATCH',
@@ -211,6 +261,25 @@ export function getAllBuyers() {
 export function getUserById(userId) {
   const users = ensureUsersSeeded();
   return sanitizeUser(users.find((u) => u.id === userId) || null);
+}
+
+export async function fetchUserByIdAsync(userId) {
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    String(userId || '')
+  );
+  if (isUuid) {
+    try {
+      const { ok, data } = await apiRequest(`/api/auth/users/${encodeURIComponent(userId)}`, {
+        method: 'GET',
+      });
+      if (ok && data?.user) {
+        return data.user;
+      }
+    } catch {
+      // Fallback to local cache
+    }
+  }
+  return getUserById(userId);
 }
 
 export function getNotificationsForUser(user) {

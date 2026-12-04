@@ -23,12 +23,15 @@ import { Modal } from '@/components/ui/Modal';
 import { FormField } from '@/components/ui/FormField';
 import { AiIdeasDrawer } from '@/components/buyer/AiIdeasDrawer';
 import {
-  getListingById,
-  getSavedIds,
-  toggleSave,
+  fetchListingByIdAsync,
+  fetchSavedIdsAsync,
+  toggleSaveAsync,
 } from '@/src/services/listingService';
-import { getUserById } from '@/src/services/authService';
-import { createEnquiry, getEnquiriesForBuyer } from '@/src/services/enquiryService';
+import { fetchUserByIdAsync } from '@/src/services/authService';
+import {
+  createEnquiryAsync,
+  fetchEnquiriesForBuyerAsync,
+} from '@/src/services/enquiryService';
 import type { ListingItem, UserProfile } from '@/src/types/domain';
 import styles from '@/components/dashboard/dashboardPages.module.scss';
 
@@ -50,16 +53,21 @@ function BuyerListingDetailClient() {
   const [message, setMessage] = useState('');
   const [hasAcceptedEnquiry, setHasAcceptedEnquiry] = useState(false);
 
-  const loadData = useCallback(() => {
-    const found = getListingById(params.id);
+  const loadData = useCallback(async () => {
+    const found = await fetchListingByIdAsync(params.id);
     if (found) {
       setListing(found);
-      setSeller(getUserById(found.sellerId));
+      const sellerProfile = await fetchUserByIdAsync(found.sellerId);
+      setSeller(sellerProfile);
       setReqQty(`${found.quantity} ${found.unit}`);
       if (user) {
-        setIsSaved(getSavedIds(user.id).includes(found.id));
+        const [savedList, buyerEnquiries] = await Promise.all([
+          fetchSavedIdsAsync(user.id),
+          fetchEnquiriesForBuyerAsync(user.id),
+        ]);
+        setIsSaved(savedList.includes(found.id));
         setHasAcceptedEnquiry(
-          getEnquiriesForBuyer(user.id).some(
+          buyerEnquiries.some(
             (e) => e.listingId === found.id && e.status === 'accepted'
           )
         );
@@ -69,8 +77,7 @@ function BuyerListingDetailClient() {
   }, [params.id, user]);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(loadData);
-    return () => window.cancelAnimationFrame(frame);
+    void loadData();
   }, [loadData]);
 
   useEffect(() => {
@@ -100,27 +107,34 @@ function BuyerListingDetailClient() {
     );
   }
 
-  const handleToggleSave = () => {
+  const handleToggleSave = async () => {
     if (!user) return;
-    const res = toggleSave(user.id, listing.id);
+    const res = await toggleSaveAsync(user.id, listing.id);
     setIsSaved(res.saved);
     showToast(res.saved ? 'Saved listing.' : 'Removed from saved.', 'info');
   };
 
-  const handleSendEnquiry = (e: React.FormEvent) => {
+  const handleSendEnquiry = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !message.trim()) return;
-    createEnquiry({
-      listing,
-      buyer: user,
-      requestedQuantity: reqQty.trim() || `${listing.quantity} ${listing.unit}`,
-      message: message.trim(),
-      initiatorRole: 'buyer',
-    });
-    setEnquiryOpen(false);
-    setMessage('');
-    showToast('Enquiry sent to seller!', 'success');
-    router.push('/buyer/enquiries');
+    try {
+      await createEnquiryAsync({
+        listing,
+        buyer: user,
+        requestedQuantity: reqQty.trim() || `${listing.quantity} ${listing.unit}`,
+        message: message.trim(),
+        initiatorRole: 'buyer',
+      });
+      setEnquiryOpen(false);
+      setMessage('');
+      showToast('Enquiry sent to seller!', 'success');
+      router.push('/buyer/enquiries');
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Failed to send enquiry.',
+        'error'
+      );
+    }
   };
 
   const photos = listing.photos?.length ? listing.photos : [null];
@@ -283,7 +297,7 @@ function BuyerListingDetailClient() {
                   <strong>
                     {seller?.showPhone === false && !hasAcceptedEnquiry
                       ? 'Hidden until enquiry accepted'
-                      : seller?.phone || '+91 90000 00000'}
+                      : seller?.phone || 'Not provided'}
                   </strong>
                 </div>
 
@@ -291,7 +305,7 @@ function BuyerListingDetailClient() {
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
                     <Mail size={15} /> Email
                   </span>
-                  <strong>{seller?.email || 'seller@demo.com'}</strong>
+                  <strong>{seller?.email || 'Not provided'}</strong>
                 </div>
               </div>
 

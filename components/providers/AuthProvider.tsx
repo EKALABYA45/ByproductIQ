@@ -52,8 +52,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setReady(true);
       }
     });
+
+    const handleExpired = () => {
+      setUser(null);
+      setReady(true);
+    };
+    window.addEventListener('byproductiq:session-expired', handleExpired);
+
     return () => {
       cancelled = true;
+      window.removeEventListener('byproductiq:session-expired', handleExpired);
     };
   }, []);
 

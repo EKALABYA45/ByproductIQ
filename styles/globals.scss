@@ -197,9 +197,36 @@ html[data-theme='admin'] .film-grain {
   color: var(--ink);
 }
 
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.refresh-icon {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn:hover .refresh-icon:not(.is-refreshing) {
+  transform: rotate(180deg);
+}
+
+.refresh-icon.is-refreshing {
+  animation: spin 0.75s linear infinite;
+}
+
+.refresh-icon-btn {
+  padding-inline: 0.65rem;
+  min-width: 40px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn,
-  .film-grain {
+  .film-grain,
+  .refresh-icon {
     transition: none !important;
     animation: none !important;
   }

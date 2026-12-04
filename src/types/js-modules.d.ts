@@ -55,6 +55,10 @@ declare module '@/src/services/authService' {
     interests?: string[];
   }): Promise<{ ok: boolean; user?: UserProfile; error?: string }>;
   export function logout(): Promise<void> | void;
+  export function verifyPassword(
+    email: string,
+    password: string
+  ): Promise<{ ok: boolean; error?: string }>;
   export function updateProfile(
     userId: string,
     updates: Partial<UserProfile>
@@ -62,6 +66,7 @@ declare module '@/src/services/authService' {
   export function getAllSellers(): UserProfile[];
   export function getAllBuyers(): UserProfile[];
   export function getUserById(userId: string): UserProfile | null;
+  export function fetchUserByIdAsync(userId: string): Promise<UserProfile | null>;
   export function getNotificationsForUser(user: UserProfile | null): NotificationItem[];
 }
 
@@ -88,6 +93,18 @@ declare module '@/src/services/listingService' {
   export function createListing(data: Partial<ListingItem>, seller: UserProfile): ListingItem;
   export function updateListing(id: string, updates: Partial<ListingItem>): ListingItem | null;
   export function deleteListing(id: string): boolean;
+  export function createListingAsync(data: Partial<ListingItem>, seller: UserProfile): Promise<ListingItem>;
+  export function fetchListingsAsync(filters?: ListingFilters): Promise<ListingItem[]>;
+  export function fetchListingsBySellerAsync(sellerId: string): Promise<ListingItem[]>;
+  export function fetchListingByIdAsync(id: string): Promise<ListingItem | null>;
+  export function updateListingAsync(id: string, updates: Partial<ListingItem>): Promise<ListingItem | null>;
+  export function deleteListingAsync(id: string): Promise<boolean>;
+  export function fetchSavedListingsAsync(buyerId: string): Promise<ListingItem[]>;
+  export function fetchSavedIdsAsync(buyerId: string): Promise<string[]>;
+  export function toggleSaveAsync(
+    buyerId: string,
+    listingId: string
+  ): Promise<{ saved: boolean; ids: string[] }>;
   export function saveDraft(sellerId: string, draftData: Record<string, unknown>): void;
   export function getDraft(sellerId: string): Record<string, unknown> | null;
   export function clearDraft(sellerId?: string): void;
@@ -121,6 +138,27 @@ declare module '@/src/services/enquiryService' {
     text: string
   ): EnquiryItem | null;
   export function getEnquiryCountsByListing(sellerId: string): Record<string, number>;
+  export function fetchEnquiriesForSellerAsync(sellerId: string): Promise<EnquiryItem[]>;
+  export function fetchEnquiriesForBuyerAsync(buyerId: string): Promise<EnquiryItem[]>;
+  export function createEnquiryAsync(params: {
+    listing: ListingItem;
+    buyer: UserProfile;
+    requestedQuantity?: string;
+    message: string;
+    initiatorRole?: UserRole;
+  }): Promise<EnquiryItem>;
+  export function respondToEnquiryAsync(
+    enquiryId: string,
+    status: 'accepted' | 'declined',
+    replyText?: string,
+    sellerName?: string
+  ): Promise<EnquiryItem | null>;
+  export function sendMessageAsync(
+    enquiryId: string,
+    senderRole: UserRole,
+    senderName: string,
+    text: string
+  ): Promise<EnquiryItem | null>;
 }
 
 declare module '@/src/services/aiService' {
@@ -162,6 +200,11 @@ declare module '@/api/chat' {
 declare module '@/api/controller/*' {
   const controller: Record<string, (...args: any[]) => any>;
   export = controller;
+}
+
+declare module '@/api/middleware/*' {
+  const middleware: Record<string, (...args: any[]) => any>;
+  export = middleware;
 }
 
 declare module '@/src/services/calcService' {

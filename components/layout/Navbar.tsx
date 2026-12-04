@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
@@ -10,7 +11,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Recycle,
   X,
 } from 'lucide-react';
 import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
@@ -90,7 +90,14 @@ export function Navbar() {
       <div className={`container ${styles.inner}`}>
         <Link href="/" className={styles.brand} aria-label="ByproductIQ Home">
           <span className={styles.logoMark}>
-            <Recycle size={20} strokeWidth={2.4} />
+            <Image
+              src="/Futuristic Eco-Tech B Logo.png"
+              alt="ByproductIQ logo"
+              width={38}
+              height={38}
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              priority
+            />
           </span>
           <span>ByproductIQ</span>
           <span className={styles.brandBadge}>NO WASTE</span>
@@ -229,7 +236,13 @@ export function Navbar() {
               <div className={styles.mobileTop}>
                 <span className={styles.brand}>
                   <span className={styles.logoMark}>
-                    <Recycle size={20} strokeWidth={2.4} />
+                    <Image
+                      src="/Futuristic Eco-Tech B Logo.png"
+                      alt="ByproductIQ logo"
+                      width={38}
+                      height={38}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
                   </span>
                   <span>ByproductIQ</span>
                 </span>

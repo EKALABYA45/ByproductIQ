@@ -1,6 +1,17 @@
 import { STORAGE_KEYS, readJson, writeJson, removeKey } from './storageHelper';
 import { ensureSeedSynced } from './seedSync';
 import { doesBuyerMatchCategory } from './categoryMatcher';
+import { apiRequest, getAccessToken } from './apiClient';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function upsertLocalListing(listing) {
+  if (!listing?.id) return;
+  const all = ensureListingsSeeded();
+  const idx = all.findIndex((l) => l.id === listing.id);
+  const next = idx === -1 ? [listing, ...all] : all.map((l) => (l.id === listing.id ? listing : l));
+  writeJson(STORAGE_KEYS.LISTINGS, next);
+}
 
 /**
  * Material Listings & Saved Items Service (localStorage prototype).
@@ -241,4 +252,177 @@ export function getRecommendedForBuyer(buyer) {
 
   scored.sort((a, b) => b.score - a.score);
   return scored.filter((s) => s.score > 0).slice(0, 6).map((s) => s.item);
+}
+
+export async function createListingAsync(data, seller) {
+  if (getAccessToken() && UUID_REGEX.test(String(seller?.id || ''))) {
+    const { ok, data: resData } = await apiRequest('/api/listings', {
+      method: 'POST',
+      body: JSON.stringify({
+        ...data,
+        sellerName: seller.name,
+      }),
+    });
+
+    if (!ok || !resData?.listing) {
+      throw new Error(resData?.error || 'Failed to save listing to database.');
+    }
+
+    upsertLocalListing(resData.listing);
+    return resData.listing;
+  }
+
+  return createListing(data, seller);
+}
+
+export async function fetchListingsBySellerAsync(sellerId) {
+  if (UUID_REGEX.test(String(sellerId || ''))) {
+    try {
+      const { ok, data } = await apiRequest(
+        `/api/listings?sellerId=${encodeURIComponent(sellerId)}`,
+        { method: 'GET' }
+      );
+      if (ok && Array.isArray(data?.listings)) {
+        data.listings.forEach(upsertLocalListing);
+        return data.listings;
+      }
+    } catch {
+      // Fallback to local cache
+    }
+  }
+  return getListingsBySeller(sellerId);
+}
+
+export async function fetchListingsAsync(filters = {}) {
+  try {
+    const params = new URLSearchParams();
+    if (filters.onlyActive) params.set('onlyActive', 'true');
+    if (filters.status && filters.status !== 'all') params.set('status', filters.status);
+    if (filters.sellerId) params.set('sellerId', filters.sellerId);
+    if (filters.category && filters.category !== 'all') params.set('category', filters.category);
+    if (filters.city && filters.city !== 'all') params.set('city', filters.city);
+    if (filters.negotiableOnly) params.set('negotiableOnly', 'true');
+
+    const qs = params.toString();
+    const { ok, data } = await apiRequest(`/api/listings${qs ? `?${qs}` : ''}`, {
+      method: 'GET',
+    });
+    if (ok && Array.isArray(data?.listings)) {
+      if (filters.onlyActive && !filters.sellerId) {
+        // Replace all cached Supabase (UUID) listings with the live active list
+        // so unlisted/paused/sold/deleted items are removed from local cache.
+        const current = ensureListingsSeeded();
+        const demoOnly = current.filter((l) => !UUID_REGEX.test(String(l.id || '')));
+        writeJson(STORAGE_KEYS.LISTINGS, [...data.listings, ...demoOnly]);
+      } else {
+        data.listings.forEach(upsertLocalListing);
+      }
+    }
+  } catch {
+    // Keep local listings if offline
+  }
+  return getListings(filters);
+}
+
+export async function fetchListingByIdAsync(id) {
+  if (UUID_REGEX.test(String(id || ''))) {
+    try {
+      const { ok, data } = await apiRequest(`/api/listings/${encodeURIComponent(id)}`, {
+        method: 'GET',
+      });
+      if (ok && data?.listing) {
+        upsertLocalListing(data.listing);
+        return data.listing;
+      }
+    } catch {
+      // Fallback to local cache
+    }
+  }
+  return getListingById(id);
+}
+
+export async function updateListingAsync(id, updates) {
+  if (getAccessToken() && UUID_REGEX.test(String(id || ''))) {
+    const { ok, data } = await apiRequest(`/api/listings/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
+    });
+    if (ok && data?.listing) {
+      upsertLocalListing(data.listing);
+      return data.listing;
+    }
+  }
+  return updateListing(id, updates);
+}
+
+export async function deleteListingAsync(id) {
+  if (getAccessToken() && UUID_REGEX.test(String(id || ''))) {
+    const { ok } = await apiRequest(`/api/listings/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (!ok) return false;
+  }
+  return deleteListing(id);
+}
+
+export async function fetchSavedListingsAsync(buyerId) {
+  if (getAccessToken() && UUID_REGEX.test(String(buyerId || ''))) {
+    try {
+      const { ok, data } = await apiRequest('/api/listings/saved', { method: 'GET' });
+      if (ok && Array.isArray(data?.ids) && Array.isArray(data?.listings)) {
+        data.listings.forEach(upsertLocalListing);
+        const map = ensureSavedSeeded();
+        map[buyerId] = data.ids;
+        writeJson(STORAGE_KEYS.SAVED, map);
+        return data.listings;
+      }
+    } catch {
+      // Fallback to local cache
+    }
+  }
+  return getSavedListings(buyerId);
+}
+
+export async function fetchSavedIdsAsync(buyerId) {
+  if (getAccessToken() && UUID_REGEX.test(String(buyerId || ''))) {
+    try {
+      const { ok, data } = await apiRequest('/api/listings/saved', { method: 'GET' });
+      if (ok && Array.isArray(data?.ids)) {
+        if (Array.isArray(data?.listings)) {
+          data.listings.forEach(upsertLocalListing);
+        }
+        const map = ensureSavedSeeded();
+        map[buyerId] = data.ids;
+        writeJson(STORAGE_KEYS.SAVED, map);
+        return data.ids;
+      }
+    } catch {
+      // Fallback to local cache
+    }
+  }
+  return getSavedIds(buyerId);
+}
+
+export async function toggleSaveAsync(buyerId, listingId) {
+  if (
+    getAccessToken() &&
+    UUID_REGEX.test(String(buyerId || '')) &&
+    UUID_REGEX.test(String(listingId || ''))
+  ) {
+    const { ok, data } = await apiRequest(
+      `/api/listings/${encodeURIComponent(listingId)}/save`,
+      { method: 'POST' }
+    );
+    if (ok && typeof data?.saved === 'boolean') {
+      const map = ensureSavedSeeded();
+      const current = Array.isArray(map[buyerId]) ? map[buyerId] : [];
+      const nextIds = data.saved
+        ? [listingId, ...current.filter((id) => id !== listingId)]
+        : current.filter((id) => id !== listingId);
+      map[buyerId] = nextIds;
+      writeJson(STORAGE_KEYS.SAVED, map);
+      return { saved: data.saved, ids: nextIds };
+    }
+  }
+  return toggleSave(buyerId, listingId);
 }
