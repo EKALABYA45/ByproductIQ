@@ -67,11 +67,12 @@ export function Sidebar({ role, collapsed, onToggleCollapse }: SidebarProps) {
           <Link href="/" className={styles.brandLink} aria-label="ByproductIQ Landing Page">
             <span className={styles.logoMark}>
               <Image
-                src="/Futuristic Eco-Tech B Logo.png"
+                src="/logo_rotating.gif"
                 alt="ByproductIQ logo"
                 width={38}
                 height={38}
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                unoptimized
               />
             </span>
             {!collapsed && (

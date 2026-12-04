@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import styles from './Footer.module.scss';
 
@@ -8,7 +9,19 @@ export function Footer() {
       <div className="container">
         <div className={styles.grid}>
           <div>
-            <h2 className="display-md">ByproductIQ</h2>
+            <div className={styles.brandRow}>
+              <span className={styles.logoMark}>
+                <Image
+                  src="/logo_rotating.gif"
+                  alt="ByproductIQ logo"
+                  width={56}
+                  height={56}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  unoptimized
+                />
+              </span>
+              <h2 className="display-md">ByproductIQ</h2>
+            </div>
             <p className={styles.tagline}>
               Every byproduct has a possibility. Discover. Create. Evaluate.
             </p>

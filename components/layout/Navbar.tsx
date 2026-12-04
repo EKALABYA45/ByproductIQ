@@ -91,11 +91,12 @@ export function Navbar() {
         <Link href="/" className={styles.brand} aria-label="ByproductIQ Home">
           <span className={styles.logoMark}>
             <Image
-              src="/Futuristic Eco-Tech B Logo.png"
+              src="/logo_rotating.gif"
               alt="ByproductIQ logo"
               width={38}
               height={38}
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              unoptimized
               priority
             />
           </span>
@@ -237,11 +238,12 @@ export function Navbar() {
                 <span className={styles.brand}>
                   <span className={styles.logoMark}>
                     <Image
-                      src="/Futuristic Eco-Tech B Logo.png"
+                      src="/logo_rotating.gif"
                       alt="ByproductIQ logo"
                       width={38}
                       height={38}
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      unoptimized
                     />
                   </span>
                   <span>ByproductIQ</span>
