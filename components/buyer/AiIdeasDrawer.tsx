@@ -16,6 +16,7 @@ import { CardSkeleton } from '@/components/ui/Skeleton';
 import { SmartImage } from '@/components/ui/SmartImage';
 import { useChatListingContext } from '@/components/providers/ChatContextProvider';
 import { isAiGeneratedImage } from '@/src/data/aiImageNames';
+import { resolveListingPhoto } from '@/src/data/listingPhotoResolver';
 import { analyse, getSavedReport } from '@/src/services/aiService';
 import {
   HYPOTHESIS_SALES_CHANNELS,
@@ -144,11 +145,11 @@ export function AiIdeasDrawer({ listing, open, onClose }: AiIdeasDrawerProps) {
         <div className={styles.drawerPreview}>
           <div className={styles.drawerThumb}>
             <SmartImage
-              src={listing.photos?.[0]}
+              src={resolveListingPhoto(listing)}
               alt={listing.title}
               gradient={listing.gradient}
               badgeText={listing.isDemo ? 'Sample data' : undefined}
-              aiGenerated={isAiGeneratedImage(listing.photos?.[0])}
+              aiGenerated={isAiGeneratedImage(resolveListingPhoto(listing))}
               sizes="180px"
             />
           </div>

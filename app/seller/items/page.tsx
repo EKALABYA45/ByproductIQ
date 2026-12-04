@@ -9,6 +9,7 @@ import { useToast } from '@/components/providers/ToastProvider';
 import { SmartImage } from '@/components/ui/SmartImage';
 import { DataTable, DataColumn } from '@/components/dashboard/DataTable';
 import { isAiGeneratedImage } from '@/src/data/aiImageNames';
+import { resolveListingPhoto } from '@/src/data/listingPhotoResolver';
 import { Modal } from '@/components/ui/Modal';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
@@ -191,15 +192,17 @@ function SellerItemsClient() {
         <DataTable rows={filtered} columns={columns} getRowKey={(r) => r.id} />
       ) : (
         <div className={styles.cardsGrid}>
-          {filtered.map((item) => (
+          {filtered.map((item) => {
+            const photoSrc = resolveListingPhoto(item);
+            return (
             <article key={item.id} className={styles.panel} style={{ padding: 0, overflow: 'hidden' }}>
               <div style={{ aspectRatio: '16 / 9', borderBottom: '2px solid var(--border)' }}>
                 <SmartImage
-                  src={item.photos?.[0]}
+                  src={photoSrc}
                   alt={item.title}
                   gradient={item.gradient}
                   badgeText={item.isDemo ? 'Sample data' : undefined}
-                  aiGenerated={isAiGeneratedImage(item.photos?.[0])}
+                  aiGenerated={isAiGeneratedImage(photoSrc)}
                 />
               </div>
 
@@ -266,7 +269,8 @@ function SellerItemsClient() {
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
 
