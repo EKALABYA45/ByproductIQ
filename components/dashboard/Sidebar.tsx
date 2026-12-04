@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -12,7 +13,6 @@ import {
   LayoutDashboard,
   Package,
   PlusCircle,
-  Recycle,
   UserCircle2,
 } from 'lucide-react';
 import type { UserRole } from '@/src/types/domain';
@@ -66,7 +66,14 @@ export function Sidebar({ role, collapsed, onToggleCollapse }: SidebarProps) {
         <div className={styles.brandRow}>
           <Link href="/" className={styles.brandLink} aria-label="ByproductIQ Landing Page">
             <span className={styles.logoMark}>
-              <Recycle size={19} strokeWidth={2.4} />
+              <Image
+                src="/logo_rotating.gif"
+                alt="ByproductIQ logo"
+                width={38}
+                height={38}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                unoptimized
+              />
             </span>
             {!collapsed && (
               <span className={styles.brandText}>

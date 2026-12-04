@@ -96,18 +96,20 @@ export async function processChatPayload(body) {
       }),
     });
 
+    const data = await response.json().catch(() => ({}));
+
     if (response.status === 429) {
+      console.error('[Gemini AI Rate Limit]', response.status, data?.error || data);
       return {
         status: 429,
         payload: { error: RATE_LIMIT_MESSAGE },
       };
     }
 
-    const data = await response.json().catch(() => ({}));
-
     if (!response.ok) {
+      console.error('[Gemini AI Error]', response.status, data?.error || data);
       const apiMsg = data?.error?.message || '';
-      if (response.status === 429 || /quota|rate/i.test(apiMsg)) {
+      if (/quota|rate/i.test(apiMsg)) {
         return { status: 429, payload: { error: RATE_LIMIT_MESSAGE } };
       }
       return {
@@ -123,6 +125,7 @@ export async function processChatPayload(body) {
         .trim() || '';
 
     if (!reply) {
+      console.error('[Gemini AI Empty Reply]', JSON.stringify(data));
       return {
         status: 502,
         payload: { error: RATE_LIMIT_MESSAGE },
@@ -133,7 +136,8 @@ export async function processChatPayload(body) {
       status: 200,
       payload: { reply },
     };
-  } catch {
+  } catch (err) {
+    console.error('[Gemini AI Fetch Error]', err);
     return {
       status: 502,
       payload: { error: RATE_LIMIT_MESSAGE },

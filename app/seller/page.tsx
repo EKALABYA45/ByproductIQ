@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -14,8 +14,9 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { StatTile } from '@/components/dashboard/StatTile';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { getListingsBySeller } from '@/src/services/listingService';
+import { fetchListingsBySellerAsync, getListingsBySeller } from '@/src/services/listingService';
 import {
+  fetchEnquiriesForSellerAsync,
   getEnquiriesForSeller,
   getEnquiryCountsByListing,
 } from '@/src/services/enquiryService';
@@ -24,8 +25,20 @@ import styles from '@/components/dashboard/dashboardPages.module.scss';
 
 export default function SellerOverviewPage() {
   const { user } = useAuth();
+  const [syncVersion, setSyncVersion] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    Promise.all([
+      fetchListingsBySellerAsync(user.id),
+      fetchEnquiriesForSellerAsync(user.id),
+    ]).then(() => {
+      setSyncVersion((v) => v + 1);
+    });
+  }, [user]);
 
   const { items, enquiries, countsMap, aiReportCount } = useMemo(() => {
+    void syncVersion;
     if (!user) {
       return { items: [], enquiries: [], countsMap: {}, aiReportCount: 0 };
     }

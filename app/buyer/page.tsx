@@ -10,11 +10,12 @@ import { ListingCard } from '@/components/cards/ListingCard';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
 import { AiIdeasDrawer } from '@/components/buyer/AiIdeasDrawer';
 import {
+  fetchListingsAsync,
+  fetchSavedIdsAsync,
   getRecommendedForBuyer,
-  getSavedIds,
-  toggleSave,
+  toggleSaveAsync,
 } from '@/src/services/listingService';
-import { getEnquiriesForBuyer } from '@/src/services/enquiryService';
+import { fetchEnquiriesForBuyerAsync } from '@/src/services/enquiryService';
 import { getSavedReportsMap } from '@/src/services/aiService';
 import type { EnquiryItem, ListingItem } from '@/src/types/domain';
 import styles from '@/components/dashboard/dashboardPages.module.scss';
@@ -29,22 +30,26 @@ export default function BuyerOverviewPage() {
   const [aiReportsCount, setAiReportsCount] = useState(0);
   const [drawerListing, setDrawerListing] = useState<ListingItem | null>(null);
 
-  const reload = useCallback(() => {
+  const reload = useCallback(async () => {
     if (!user) return;
+    await fetchListingsAsync({ onlyActive: true });
     setRecommended(getRecommendedForBuyer(user));
-    setSavedIds(getSavedIds(user.id));
-    setEnquiries(getEnquiriesForBuyer(user.id));
+    const [ids, buyerEnquiries] = await Promise.all([
+      fetchSavedIdsAsync(user.id),
+      fetchEnquiriesForBuyerAsync(user.id),
+    ]);
+    setSavedIds(ids);
+    setEnquiries(buyerEnquiries);
     setAiReportsCount(Object.keys(getSavedReportsMap()).length);
   }, [user]);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(reload);
-    return () => window.cancelAnimationFrame(frame);
+    void reload();
   }, [reload]);
 
-  const handleToggleSave = (listingId: string) => {
+  const handleToggleSave = async (listingId: string) => {
     if (!user) return;
-    const res = toggleSave(user.id, listingId);
+    const res = await toggleSaveAsync(user.id, listingId);
     setSavedIds(res.ids);
     showToast(res.saved ? 'Saved listing.' : 'Removed from saved.', 'info');
   };

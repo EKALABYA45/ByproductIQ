@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Save } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useToast } from '@/components/providers/ToastProvider';
@@ -19,6 +19,16 @@ export default function BuyerProfilePage() {
   const [organizationName, setOrganizationName] = useState(user?.organizationName || '');
   const [interests, setInterests] = useState<string[]>(user?.interests || []);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    setName(user.name || '');
+    setPhone(user.phone || '');
+    setCity(user.city || 'Bhubaneswar');
+    setBuyerType(user.buyerType || 'Independent Maker / Studio');
+    setOrganizationName(user.organizationName || '');
+    setInterests(Array.isArray(user.interests) ? user.interests : []);
+  }, [user]);
 
   const toggleInterest = (cat: string) => {
     setInterests((prev) =>

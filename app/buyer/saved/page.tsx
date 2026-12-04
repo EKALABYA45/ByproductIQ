@@ -9,9 +9,9 @@ import { ListingCard } from '@/components/cards/ListingCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AiIdeasDrawer } from '@/components/buyer/AiIdeasDrawer';
 import {
-  getSavedIds,
-  getSavedListings,
-  toggleSave,
+  fetchSavedIdsAsync,
+  fetchSavedListingsAsync,
+  toggleSaveAsync,
 } from '@/src/services/listingService';
 import type { ListingItem } from '@/src/types/domain';
 import styles from '@/components/dashboard/dashboardPages.module.scss';
@@ -24,21 +24,24 @@ export default function BuyerSavedPage() {
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [drawerListing, setDrawerListing] = useState<ListingItem | null>(null);
 
-  const reload = useCallback(() => {
+  const reload = useCallback(async () => {
     if (!user) return;
-    setSavedItems(getSavedListings(user.id));
-    setSavedIds(getSavedIds(user.id));
+    const [items, ids] = await Promise.all([
+      fetchSavedListingsAsync(user.id),
+      fetchSavedIdsAsync(user.id),
+    ]);
+    setSavedItems(items);
+    setSavedIds(ids);
   }, [user]);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(reload);
-    return () => window.cancelAnimationFrame(frame);
+    void reload();
   }, [reload]);
 
-  const handleToggleSave = (listingId: string) => {
+  const handleToggleSave = async (listingId: string) => {
     if (!user) return;
-    const res = toggleSave(user.id, listingId);
-    reload();
+    const res = await toggleSaveAsync(user.id, listingId);
+    await reload();
     showToast(res.saved ? 'Saved.' : 'Removed from saved.', 'info');
   };
 

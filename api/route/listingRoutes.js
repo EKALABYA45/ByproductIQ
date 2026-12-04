@@ -1,49 +1,49 @@
 import { Router } from 'express';
-import { extractBearerToken } from '../controller/supabaseClient.js';
+import { optionalAuth, requireAuth } from '../middleware/authMiddleware.js';
 import {
   createListingController,
   deleteListingController,
   getListingByIdController,
   getListingsController,
+  getSavedListingsController,
   toggleSavedListingController,
   updateListingController,
 } from '../controller/listingController.js';
 
 const router = Router();
 
-router.get('/', async (req, res) => {
-  const token = extractBearerToken(req);
-  const result = await getListingsController(req.query || {}, token);
+router.get('/', optionalAuth, async (req, res) => {
+  const result = await getListingsController(req.query || {}, req.accessToken || null);
   res.status(result.status).json(result.payload);
 });
 
-router.get('/:id', async (req, res) => {
-  const token = extractBearerToken(req);
-  const result = await getListingByIdController(req.params.id, token);
+router.get('/saved', requireAuth, async (req, res) => {
+  const result = await getSavedListingsController(req.accessToken);
   res.status(result.status).json(result.payload);
 });
 
-router.post('/', async (req, res) => {
-  const token = extractBearerToken(req);
-  const result = await createListingController(req.body || {}, token);
+router.get('/:id', optionalAuth, async (req, res) => {
+  const result = await getListingByIdController(req.params.id, req.accessToken || null);
   res.status(result.status).json(result.payload);
 });
 
-router.patch('/:id', async (req, res) => {
-  const token = extractBearerToken(req);
-  const result = await updateListingController(req.params.id, req.body || {}, token);
+router.post('/', requireAuth, async (req, res) => {
+  const result = await createListingController(req.body || {}, req.accessToken);
   res.status(result.status).json(result.payload);
 });
 
-router.delete('/:id', async (req, res) => {
-  const token = extractBearerToken(req);
-  const result = await deleteListingController(req.params.id, token);
+router.patch('/:id', requireAuth, async (req, res) => {
+  const result = await updateListingController(req.params.id, req.body || {}, req.accessToken);
   res.status(result.status).json(result.payload);
 });
 
-router.post('/:id/save', async (req, res) => {
-  const token = extractBearerToken(req);
-  const result = await toggleSavedListingController(req.params.id, token);
+router.delete('/:id', requireAuth, async (req, res) => {
+  const result = await deleteListingController(req.params.id, req.accessToken);
+  res.status(result.status).json(result.payload);
+});
+
+router.post('/:id/save', requireAuth, async (req, res) => {
+  const result = await toggleSavedListingController(req.params.id, req.accessToken);
   res.status(result.status).json(result.payload);
 });
 

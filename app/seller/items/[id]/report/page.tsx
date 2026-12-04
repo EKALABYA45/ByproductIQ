@@ -19,10 +19,11 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { CardSkeleton } from '@/components/ui/Skeleton';
 import { SmartImage } from '@/components/ui/SmartImage';
 import { isAiGeneratedImage } from '@/src/data/aiImageNames';
+import { fetchListingByIdAsync, updateListingAsync } from '@/src/services/listingService';
 import { resolveListingPhoto } from '@/src/data/listingPhotoResolver';
 import { getListingById, updateListing } from '@/src/services/listingService';
 import { analyse, getSavedReport } from '@/src/services/aiService';
-import { createEnquiry } from '@/src/services/enquiryService';
+import { createEnquiryAsync } from '@/src/services/enquiryService';
 import type { AiAnalysisReport, ListingItem, UserProfile } from '@/src/types/domain';
 import styles from '@/components/dashboard/dashboardPages.module.scss';
 
@@ -39,19 +40,19 @@ function SellerAiReportClient() {
   const runAnalysis = useCallback(async (target: ListingItem) => {
     setLoading(true);
     const result = await analyse(target);
-    updateListing(target.id, { hasAiReport: true });
+    await updateListingAsync(target.id, { hasAiReport: true });
     setReport(result);
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    const found = getListingById(params.id);
-    if (!found) {
-      const frame = window.requestAnimationFrame(() => setLoading(false));
-      return () => window.cancelAnimationFrame(frame);
-    }
-
-    const frame = window.requestAnimationFrame(() => {
+    let cancelled = false;
+    fetchListingByIdAsync(params.id).then((found) => {
+      if (cancelled) return;
+      if (!found) {
+        setLoading(false);
+        return;
+      }
       setListing(found);
       const cached = getSavedReport(found.id);
       if (cached) {
@@ -61,7 +62,9 @@ function SellerAiReportClient() {
         void runAnalysis(found);
       }
     });
-    return () => window.cancelAnimationFrame(frame);
+    return () => {
+      cancelled = true;
+    };
   }, [params.id, runAnalysis]);
 
   useEffect(() => {
@@ -76,9 +79,9 @@ function SellerAiReportClient() {
     return () => setActiveListingContext(null);
   }, [listing, setActiveListingContext]);
 
-  const handleSendOutreach = (buyer: UserProfile) => {
+  const handleSendOutreach = async (buyer: UserProfile) => {
     if (!listing) return;
-    createEnquiry({
+    await createEnquiryAsync({
       listing,
       buyer,
       requestedQuantity: `${listing.quantity} ${listing.unit}`,
@@ -120,7 +123,11 @@ function SellerAiReportClient() {
             disabled={loading}
             onClick={() => void runAnalysis(listing)}
           >
-            {loading ? <Loader2 size={16} /> : <RefreshCw size={16} />}
+            {loading ? (
+              <Loader2 size={16} className="refresh-icon is-refreshing" />
+            ) : (
+              <RefreshCw size={16} className="refresh-icon" />
+            )}
             Re-analyse
           </button>
         )}

@@ -11,12 +11,14 @@ import { DataTable, DataColumn } from '@/components/dashboard/DataTable';
 import { isAiGeneratedImage } from '@/src/data/aiImageNames';
 import { resolveListingPhoto } from '@/src/data/listingPhotoResolver';
 import { Modal } from '@/components/ui/Modal';
+import { FormField } from '@/components/ui/FormField';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
+import { verifyPassword } from '@/src/services/authService';
 import {
-  deleteListing,
-  getListingsBySeller,
-  updateListing,
+  deleteListingAsync,
+  fetchListingsBySellerAsync,
+  updateListingAsync,
 } from '@/src/services/listingService';
 import type { ListingItem } from '@/src/types/domain';
 import styles from '@/components/dashboard/dashboardPages.module.scss';
@@ -31,15 +33,18 @@ function SellerItemsClient() {
   const [search, setSearch] = useState(searchParams.get('q') || '');
   const [statusFilter, setStatusFilter] = useState('all');
   const [deleteTarget, setDeleteTarget] = useState<ListingItem | null>(null);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
-  const reload = useCallback(() => {
+  const reload = useCallback(async () => {
     if (!user) return;
-    setItems(getListingsBySeller(user.id));
+    const list = await fetchListingsBySellerAsync(user.id);
+    setItems(list);
   }, [user]);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(reload);
-    return () => window.cancelAnimationFrame(frame);
+    void reload();
   }, [reload]);
 
   const filtered = useMemo(() => {
@@ -56,17 +61,44 @@ function SellerItemsClient() {
     });
   }, [items, search, statusFilter]);
 
-  const handleStatusChange = (item: ListingItem, nextStatus: 'active' | 'paused' | 'sold') => {
-    updateListing(item.id, { status: nextStatus });
-    reload();
-    showToast(`Marked "${item.title}" as ${nextStatus}.`, 'success');
+  const handleStatusChange = async (item: ListingItem, nextStatus: 'active' | 'paused' | 'sold') => {
+    await updateListingAsync(item.id, { status: nextStatus });
+    await reload();
+    const label =
+      nextStatus === 'paused' ? 'unlisted' : nextStatus === 'active' ? 'listed' : 'sold';
+    showToast(`Marked "${item.title}" as ${label}.`, 'success');
   };
 
-  const confirmDelete = () => {
-    if (!deleteTarget) return;
-    deleteListing(deleteTarget.id);
+  const closeDeleteModal = () => {
+    if (deleting) return;
     setDeleteTarget(null);
-    reload();
+    setDeletePassword('');
+    setDeleteError('');
+  };
+
+  const confirmDelete = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deleteTarget || !user) return;
+    if (!deletePassword) {
+      setDeleteError('Please enter your password to confirm deletion.');
+      return;
+    }
+
+    setDeleting(true);
+    setDeleteError('');
+    const check = await verifyPassword(user.email, deletePassword);
+    if (!check.ok) {
+      setDeleteError(check.error || 'Incorrect password.');
+      setDeleting(false);
+      return;
+    }
+
+    await deleteListingAsync(deleteTarget.id);
+    setDeleting(false);
+    setDeleteTarget(null);
+    setDeletePassword('');
+    setDeleteError('');
+    await reload();
     showToast('Listing deleted.', 'info');
   };
 
@@ -238,7 +270,7 @@ function SellerItemsClient() {
                       className="btn btn--ghost"
                       onClick={() => handleStatusChange(item, 'paused')}
                     >
-                      Pause
+                      Unlist
                     </button>
                   ) : (
                     <button
@@ -246,7 +278,7 @@ function SellerItemsClient() {
                       className="btn btn--ghost"
                       onClick={() => handleStatusChange(item, 'active')}
                     >
-                      Resume
+                      List
                     </button>
                   )}
                   {item.status !== 'sold' && (
@@ -276,29 +308,53 @@ function SellerItemsClient() {
 
       <Modal
         open={Boolean(deleteTarget)}
-        onClose={() => setDeleteTarget(null)}
+        onClose={closeDeleteModal}
         title="Delete this listing?"
         subtitle={deleteTarget?.title}
       >
-        <p className={styles.muted}>
-          This removes the material listing from your workspace and buyer search.
-        </p>
-        <div className={styles.inlineActionRow} style={{ justifyContent: 'flex-end' }}>
-          <button
-            type="button"
-            className="btn btn--ghost"
-            onClick={() => setDeleteTarget(null)}
+        <form onSubmit={confirmDelete} className={styles.listStack}>
+          <p className={styles.muted}>
+            This permanently removes the material listing from your workspace and
+            buyer search. Enter your account password to verify.
+          </p>
+
+          <FormField
+            label="Account Password"
+            htmlFor="delete-verify-password"
+            error={deleteError}
+            required
           >
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="btn btn--strong"
-            onClick={confirmDelete}
-          >
-            Confirm delete
-          </button>
-        </div>
+            <input
+              id="delete-verify-password"
+              type="password"
+              value={deletePassword}
+              onChange={(e) => {
+                setDeletePassword(e.target.value);
+                if (deleteError) setDeleteError('');
+              }}
+              placeholder="Enter your password"
+              autoFocus
+            />
+          </FormField>
+
+          <div className={styles.inlineActionRow} style={{ justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={closeDeleteModal}
+              disabled={deleting}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="btn btn--strong"
+              disabled={deleting}
+            >
+              {deleting ? 'Verifying...' : 'I Confirm'}
+            </button>
+          </div>
+        </form>
       </Modal>
     </>
   );

@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { ImagePlus, Trash2 } from 'lucide-react';
+import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
+import { apiRequest } from '@/src/services/apiClient';
 import styles from './FileUploader.module.scss';
 
 interface FileUploaderProps {
@@ -26,6 +27,7 @@ export function FileUploader({
 }: FileUploaderProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
 
   const handleFiles = async (fileList: FileList | null) => {
@@ -46,11 +48,31 @@ export function FileUploader({
       return;
     }
 
+    setUploading(true);
     try {
       const encoded = await Promise.all(picked.map(readAsDataUrl));
-      onChange([...photos, ...encoded]);
-    } catch {
-      setError('Could not read one of the selected files.');
+      const uploadedUrls: string[] = [];
+
+      for (const dataUrl of encoded) {
+        const { ok, data } = await apiRequest('/api/upload', {
+          method: 'POST',
+          body: JSON.stringify({ image: dataUrl }),
+        });
+        if (!ok || !data?.url) {
+          throw new Error(data?.error || 'Photo upload failed.');
+        }
+        uploadedUrls.push(String(data.url));
+      }
+
+      onChange([...photos, ...uploadedUrls]);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not upload one of the selected photos.'
+      );
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -79,11 +101,19 @@ export function FileUploader({
         }}
         aria-label="Upload material photos"
       >
-        <ImagePlus size={26} />
+        {uploading ? (
+          <Loader2 size={26} style={{ animation: 'spin 1s linear infinite' }} />
+        ) : (
+          <ImagePlus size={26} />
+        )}
         <div>
-          <strong>Drag &amp; drop up to {maxFiles} photos</strong>
+          <strong>
+            {uploading ? 'Uploading photos...' : `Drag & drop up to ${maxFiles} photos`}
+          </strong>
           <p className={styles.sub}>
-            or click to browse ({photos.length}/{maxFiles} added)
+            {uploading
+              ? 'Saving to Cloudinary...'
+              : `or click to browse (${photos.length}/${maxFiles} added)`}
           </p>
         </div>
         <input

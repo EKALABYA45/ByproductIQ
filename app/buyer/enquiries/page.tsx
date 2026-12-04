@@ -1,17 +1,17 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Mail, MessageCircle, Phone, Send } from 'lucide-react';
+import { Mail, MessageCircle, Phone, RefreshCw, Send } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
 import {
-  getEnquiriesForBuyer,
-  sendMessage,
+  fetchEnquiriesForBuyerAsync,
+  sendMessageAsync,
 } from '@/src/services/enquiryService';
-import { getUserById } from '@/src/services/authService';
-import type { EnquiryItem } from '@/src/types/domain';
+import { fetchUserByIdAsync } from '@/src/services/authService';
+import type { EnquiryItem, UserProfile } from '@/src/types/domain';
 import styles from '@/components/dashboard/dashboardPages.module.scss';
 
 export default function BuyerEnquiriesPage() {
@@ -20,18 +20,38 @@ export default function BuyerEnquiriesPage() {
   const [filter, setFilter] = useState('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [acceptedSeller, setAcceptedSeller] = useState<UserProfile | null>(null);
+  const messagesBoxRef = useRef<HTMLDivElement | null>(null);
 
-  const reload = useCallback(() => {
+  const reload = useCallback(async () => {
     if (!user) return;
-    const list = getEnquiriesForBuyer(user.id);
+    const list = await fetchEnquiriesForBuyerAsync(user.id);
     setEnquiries(list);
     setSelectedId((prev) => prev || list[0]?.id || null);
   }, [user]);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(reload);
-    return () => window.cancelAnimationFrame(frame);
+    void reload();
   }, [reload]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        void reload();
+      }
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [reload]);
+
+  const handleManualRefresh = async () => {
+    setRefreshing(true);
+    await Promise.all([
+      reload(),
+      new Promise((resolve) => window.setTimeout(resolve, 450)),
+    ]);
+    setRefreshing(false);
+  };
 
   const filtered =
     filter === 'all'
@@ -40,16 +60,34 @@ export default function BuyerEnquiriesPage() {
         ? enquiries.filter((e) => e.status === 'sent' || e.status === 'pending')
         : enquiries.filter((e) => e.status === filter);
   const active = filtered.find((e) => e.id === selectedId) || filtered[0] || null;
-  const acceptedSeller =
-    active && active.status === 'accepted' ? getUserById(active.sellerId) : null;
-  const acceptedPhoneDigits = (acceptedSeller?.phone || '+91 90000 00000').replace(/\D/g, '');
+  const acceptedPhoneDigits = (acceptedSeller?.phone || '').replace(/\D/g, '');
 
-  const handleSend = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!active || active.status !== 'accepted') {
+      setAcceptedSeller(null);
+      return;
+    }
+    let cancelled = false;
+    fetchUserByIdAsync(active.sellerId).then((profile) => {
+      if (!cancelled) setAcceptedSeller(profile);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [active?.id, active?.status, active?.sellerId]);
+
+  useEffect(() => {
+    const box = messagesBoxRef.current;
+    if (!box) return;
+    box.scrollTop = box.scrollHeight;
+  }, [active?.id, active?.messages.length]);
+
+  const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!active || !user || !replyText.trim()) return;
-    sendMessage(active.id, 'buyer', user.name, replyText);
+    await sendMessageAsync(active.id, 'buyer', user.name, replyText);
     setReplyText('');
-    reload();
+    await reload();
   };
 
   return (
@@ -123,6 +161,19 @@ export default function BuyerEnquiriesPage() {
                   <Link href={`/buyer/listing/${active.listingId}`} className="btn btn--ghost">
                     View listing
                   </Link>
+                  <button
+                    type="button"
+                    className="btn btn--ghost refresh-icon-btn"
+                    onClick={() => void handleManualRefresh()}
+                    disabled={refreshing}
+                    aria-label="Refresh messages"
+                    title="Refresh messages"
+                  >
+                    <RefreshCw
+                      size={16}
+                      className={`refresh-icon ${refreshing ? 'is-refreshing' : ''}`}
+                    />
+                  </button>
                 </div>
               </div>
 
@@ -156,7 +207,7 @@ export default function BuyerEnquiriesPage() {
                 </div>
               )}
 
-              <div className={styles.messagesBox}>
+              <div className={styles.messagesBox} ref={messagesBoxRef}>
                 {active.messages.map((msg) => {
                   const mine = msg.senderRole === 'buyer';
                   return (

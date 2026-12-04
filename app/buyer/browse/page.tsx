@@ -2,7 +2,7 @@
 
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw, RotateCcw } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useToast } from '@/components/providers/ToastProvider';
 import { ListingCard } from '@/components/cards/ListingCard';
@@ -10,9 +10,10 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { AiIdeasDrawer } from '@/components/buyer/AiIdeasDrawer';
 import { CITIES, MATERIAL_CATEGORIES } from '@/src/data/materials';
 import {
+  fetchListingsAsync,
+  fetchSavedIdsAsync,
   getListings,
-  getSavedIds,
-  toggleSave,
+  toggleSaveAsync,
 } from '@/src/services/listingService';
 import type { ListingItem } from '@/src/types/domain';
 import styles from '@/components/dashboard/dashboardPages.module.scss';
@@ -38,33 +39,41 @@ function BuyerBrowseClient() {
 
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [drawerListing, setDrawerListing] = useState<ListingItem | null>(null);
+  const [syncVersion, setSyncVersion] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const refreshSaved = useCallback(() => {
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await Promise.all([
+      fetchListingsAsync({ onlyActive: true }),
+      refreshSaved(),
+      new Promise((resolve) => window.setTimeout(resolve, 450)),
+    ]);
+    setSyncVersion((v) => v + 1);
+    setRefreshing(false);
+    showToast('Listings refreshed.', 'info');
+  };
+
+  useEffect(() => {
+    fetchListingsAsync({ onlyActive: true }).then(() => {
+      setSyncVersion((v) => v + 1);
+    });
+  }, []);
+
+  const refreshSaved = useCallback(async () => {
     if (!user) return;
-    setSavedIds(getSavedIds(user.id));
+    const ids = await fetchSavedIdsAsync(user.id);
+    setSavedIds(ids);
   }, [user]);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(refreshSaved);
-    return () => window.cancelAnimationFrame(frame);
+    void refreshSaved();
   }, [refreshSaved]);
 
-  const results = useMemo(
-    () =>
-      getListings({
-        onlyActive: true,
-        search,
-        category,
-        city,
-        condition,
-        minQty,
-        maxQty,
-        minPrice,
-        maxPrice,
-        negotiableOnly,
-        sort,
-      }),
-    [
+  const results = useMemo(() => {
+    void syncVersion;
+    return getListings({
+      onlyActive: true,
       search,
       category,
       city,
@@ -75,16 +84,28 @@ function BuyerBrowseClient() {
       maxPrice,
       negotiableOnly,
       sort,
-    ]
-  );
+    });
+  }, [
+    syncVersion,
+    search,
+    category,
+    city,
+    condition,
+    minQty,
+    maxQty,
+    minPrice,
+    maxPrice,
+    negotiableOnly,
+    sort,
+  ]);
 
   const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const paged = results.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-  const handleToggleSave = (listingId: string) => {
+  const handleToggleSave = async (listingId: string) => {
     if (!user) return;
-    const res = toggleSave(user.id, listingId);
+    const res = await toggleSaveAsync(user.id, listingId);
     setSavedIds(res.ids);
     showToast(res.saved ? 'Added to saved items.' : 'Removed from saved.', 'info');
   };
@@ -114,6 +135,19 @@ function BuyerBrowseClient() {
             products and run your own unit-economics math.
           </p>
         </div>
+        <button
+          type="button"
+          className="btn btn--ghost refresh-icon-btn"
+          onClick={() => void handleRefresh()}
+          disabled={refreshing}
+          aria-label="Refresh listings"
+          title="Refresh listings"
+        >
+          <RefreshCw
+            size={16}
+            className={`refresh-icon ${refreshing ? 'is-refreshing' : ''}`}
+          />
+        </button>
       </div>
 
       <section className={styles.panel}>

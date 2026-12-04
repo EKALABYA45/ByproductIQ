@@ -9,7 +9,7 @@ import { Stepper } from '@/components/ui/Stepper';
 import { FormField } from '@/components/ui/FormField';
 import { FileUploader } from '@/components/ui/FileUploader';
 import { CITIES, MATERIALS_LIBRARY, MATERIAL_CATEGORIES } from '@/src/data/materials';
-import { clearDraft, createListing, getDraft, saveDraft } from '@/src/services/listingService';
+import { clearDraft, createListingAsync, getDraft, saveDraft } from '@/src/services/listingService';
 import { analyse } from '@/src/services/aiService';
 import styles from '@/components/dashboard/dashboardPages.module.scss';
 
@@ -187,35 +187,45 @@ export default function SellerAddItemPage() {
     const t1 = window.setTimeout(() => setAiStepIndex(1), 700);
     const t2 = window.setTimeout(() => setAiStepIndex(2), 1450);
 
-    const draftListing = createListing(
-      {
-        title: title.trim() || materialName.trim(),
-        materialName: materialName.trim(),
-        category,
-        description: description.trim(),
-        quantity: Number(quantity),
-        unit,
-        frequency,
-        condition,
-        city: city.trim(),
-        price: openToOffers ? 0 : Number(price || 0),
-        priceUnit: `per ${unit}`,
-        negotiable,
-        negotiableTerms: negotiableTerms.trim(),
-        openToOffers,
-        photos,
-        hasAiReport: true,
-      },
-      user
-    );
+    try {
+      const draftListing = await createListingAsync(
+        {
+          title: title.trim() || materialName.trim(),
+          materialName: materialName.trim(),
+          category,
+          description: description.trim(),
+          quantity: Number(quantity),
+          unit,
+          frequency,
+          condition,
+          city: city.trim(),
+          price: openToOffers ? 0 : Number(price || 0),
+          priceUnit: `per ${unit}`,
+          negotiable,
+          negotiableTerms: negotiableTerms.trim(),
+          openToOffers,
+          photos,
+          hasAiReport: true,
+        },
+        user
+      );
 
-    await analyse(draftListing);
-    window.clearTimeout(t1);
-    window.clearTimeout(t2);
-    clearDraft(user.id);
-    setAnalysing(false);
-    showToast('Listing saved and AI possibility report generated!', 'success');
-    router.push(`/seller/items/${draftListing.id}/report`);
+      await analyse(draftListing);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      clearDraft(user.id);
+      setAnalysing(false);
+      showToast('Listing saved and AI possibility report generated!', 'success');
+      router.push(`/seller/items/${draftListing.id}/report`);
+    } catch (err) {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      setAnalysing(false);
+      showToast(
+        err instanceof Error ? err.message : 'Could not save listing to database.',
+        'error'
+      );
+    }
   };
 
   return (

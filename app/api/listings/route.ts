@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { extractBearerToken } from '@/api/controller/supabaseClient';
+import { verifySessionToken } from '@/api/middleware/authMiddleware';
 import {
   createListingController,
   getListingsController,
@@ -14,8 +15,13 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}));
   const token = extractBearerToken(request.headers);
-  const result = await createListingController(body, token);
+  const auth = await verifySessionToken(token);
+  if (!auth.ok) {
+    return NextResponse.json(auth.payload, { status: auth.status });
+  }
+
+  const body = await request.json().catch(() => ({}));
+  const result = await createListingController(body, auth.accessToken);
   return NextResponse.json(result.payload, { status: result.status });
 }

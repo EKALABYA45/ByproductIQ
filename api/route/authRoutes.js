@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { extractBearerToken } from '../controller/supabaseClient.js';
+import { requireAuth, optionalAuth } from '../middleware/authMiddleware.js';
 import {
+  getUserByIdController,
   loginController,
   logoutController,
   registerController,
@@ -20,21 +22,24 @@ router.post('/register', async (req, res) => {
   res.status(result.status).json(result.payload);
 });
 
-router.get('/session', async (req, res) => {
-  const token = extractBearerToken(req);
-  const result = await sessionController(token);
+router.get('/session', requireAuth, async (req, res) => {
+  const result = await sessionController(req.accessToken);
   res.status(result.status).json(result.payload);
 });
 
-router.patch('/profile', async (req, res) => {
-  const token = extractBearerToken(req);
-  const result = await updateProfileController(token, req.body || {});
+router.patch('/profile', requireAuth, async (req, res) => {
+  const result = await updateProfileController(req.accessToken, req.body || {});
   res.status(result.status).json(result.payload);
 });
 
 router.post('/logout', async (req, res) => {
   const token = extractBearerToken(req);
   const result = await logoutController(token);
+  res.status(result.status).json(result.payload);
+});
+
+router.get('/users/:id', optionalAuth, async (req, res) => {
+  const result = await getUserByIdController(req.params.id, req.accessToken || null);
   res.status(result.status).json(result.payload);
 });
 

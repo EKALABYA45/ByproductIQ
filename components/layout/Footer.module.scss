@@ -22,6 +22,25 @@
   max-width: 36ch;
 }
 
+.brandRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.logoMark {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: var(--accent);
+  border: 2px solid var(--border);
+  box-shadow: 2px 2px 0 var(--border);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
 .heading {
   font-family: var(--font-mono), monospace;
   font-size: 0.8rem;

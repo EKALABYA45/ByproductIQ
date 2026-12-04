@@ -74,12 +74,13 @@ export async function loginController({ email, password, expectedRole }) {
 
 export async function registerController(payload) {
   const normalizedEmail = String(payload?.email || '').trim().toLowerCase();
+  const normalizedPhone = String(payload?.phone || '').trim();
   const role = payload?.role === 'buyer' ? 'buyer' : 'seller';
 
-  if (!normalizedEmail || !payload?.password || !payload?.name) {
+  if (!normalizedEmail || !payload?.password || !payload?.name || !normalizedPhone) {
     return {
       status: 400,
-      payload: { ok: false, error: 'Name, email, and password are required.' },
+      payload: { ok: false, error: 'Name, email, phone number, and password are required.' },
     };
   }
 
@@ -110,7 +111,7 @@ export async function registerController(payload) {
     role,
     name: String(payload.name || '').trim(),
     email: normalizedEmail,
-    phone: String(payload.phone || '').trim() || '+91 90000 00000',
+    phone: normalizedPhone,
     city: String(payload.city || '').trim(),
     organization_name: String(payload.organizationName || '').trim(),
     seller_type: role === 'seller' ? payload.sellerType || 'Individual / Household' : null,
@@ -209,6 +210,7 @@ export async function updateProfileController(accessToken, updates) {
     .single();
 
   if (error || !updated) {
+    console.error('[Supabase Update Profile Error]', error);
     return {
       status: 400,
       payload: { ok: false, error: error?.message || 'Failed to update profile.' },
@@ -224,4 +226,27 @@ export async function logoutController(accessToken) {
     await supabase.auth.signOut().catch(() => {});
   }
   return { status: 200, payload: { ok: true } };
+}
+
+/**
+ * @param {string} userId
+ * @param {string | null} [accessToken]
+ */
+export async function getUserByIdController(userId, accessToken = null) {
+  if (!userId) {
+    return { status: 400, payload: { ok: false, error: 'Missing user ID.' } };
+  }
+
+  const supabase = createServerSupabase(accessToken);
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .single();
+
+  if (error || !profile) {
+    return { status: 404, payload: { ok: false, error: 'User profile not found.' } };
+  }
+
+  return { status: 200, payload: { ok: true, user: mapProfileRow(profile) } };
 }

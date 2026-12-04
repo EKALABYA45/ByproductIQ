@@ -10,7 +10,7 @@ import { SmartImage } from '@/components/ui/SmartImage';
 import { isAiGeneratedImage } from '@/src/data/aiImageNames';
 import { resolveListingPhoto } from '@/src/data/listingPhotoResolver';
 import { CITIES, MATERIAL_CATEGORIES } from '@/src/data/materials';
-import { getListingById, updateListing } from '@/src/services/listingService';
+import { fetchListingByIdAsync, updateListingAsync } from '@/src/services/listingService';
 import type { ListingItem } from '@/src/types/domain';
 import styles from '@/components/dashboard/dashboardPages.module.scss';
 
@@ -21,6 +21,7 @@ function SellerItemDetailClient() {
 
   const [item, setItem] = useState<ListingItem | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
@@ -33,8 +34,9 @@ function SellerItemDetailClient() {
   const [status, setStatus] = useState<'active' | 'paused' | 'sold'>('active');
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      const found = getListingById(params.id);
+    let cancelled = false;
+    fetchListingByIdAsync(params.id).then((found) => {
+      if (cancelled) return;
       if (found) {
         setItem(found);
         setTitle(found.title);
@@ -49,7 +51,9 @@ function SellerItemDetailClient() {
       }
       setLoaded(true);
     });
-    return () => window.cancelAnimationFrame(frame);
+    return () => {
+      cancelled = true;
+    };
   }, [params.id]);
 
   if (!loaded) {
@@ -67,23 +71,35 @@ function SellerItemDetailClient() {
     );
   }
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    const updated = updateListing(item.id, {
-      title: title.trim() || item.title,
-      category,
-      description,
-      quantity: Number(quantity) || item.quantity,
-      city,
-      price: Number(price) || 0,
-      negotiable,
-      negotiableTerms,
-      status,
-    });
-    if (updated) {
-      setItem(updated);
-      showToast('Listing updated.', 'success');
-      router.push('/seller/items');
+    setSaving(true);
+    try {
+      const updated = await updateListingAsync(item.id, {
+        title: title.trim() || item.title,
+        category,
+        description,
+        quantity: Number(quantity) || item.quantity,
+        city,
+        price: Number(price) || 0,
+        negotiable,
+        negotiableTerms,
+        status,
+      });
+      if (updated) {
+        setItem(updated);
+        showToast('Listing updated.', 'success');
+        router.push('/seller/items');
+      } else {
+        showToast('Could not update listing.', 'error');
+      }
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Could not update listing.',
+        'error'
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
