@@ -8,6 +8,7 @@ import { useToast } from '@/components/providers/ToastProvider';
 import { FormField } from '@/components/ui/FormField';
 import { SmartImage } from '@/components/ui/SmartImage';
 import { isAiGeneratedImage } from '@/src/data/aiImageNames';
+import { resolveListingPhoto } from '@/src/data/listingPhotoResolver';
 import { CITIES, MATERIAL_CATEGORIES } from '@/src/data/materials';
 import { getListingById, updateListing } from '@/src/services/listingService';
 import type { ListingItem } from '@/src/types/domain';
@@ -213,11 +214,11 @@ function SellerItemDetailClient() {
           <span className="eyebrow">Preview</span>
           <div style={{ aspectRatio: '4 / 3', borderRadius: 14, overflow: 'hidden', border: '2px solid var(--border)' }}>
             <SmartImage
-              src={item.photos?.[0]}
+              src={resolveListingPhoto(item)}
               alt={item.title}
               gradient={item.gradient}
               badgeText={item.isDemo ? 'Sample data' : undefined}
-              aiGenerated={isAiGeneratedImage(item.photos?.[0])}
+              aiGenerated={isAiGeneratedImage(resolveListingPhoto(item))}
             />
           </div>
           <p className={styles.muted}>

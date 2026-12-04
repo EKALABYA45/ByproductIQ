@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AlertTriangle, ArrowRight, Search } from 'lucide-react';
 import { MATERIALS_LIBRARY, MATERIAL_CATEGORIES } from '@/src/data/materials';
 import { isAiGeneratedImage } from '@/src/data/aiImageNames';
+import { resolveListingPhoto } from '@/src/data/listingPhotoResolver';
 import { EvidenceBadge } from '@/components/ui/EvidenceBadge';
 import { SmartImage } from '@/components/ui/SmartImage';
 import styles from './materials.module.scss';
@@ -77,9 +78,15 @@ export default function MaterialsDirectoryPage() {
       </div>
 
       <div className={styles.grid}>
-        {filtered.map((mat) => (
+        {filtered.map((mat) => {
+          const matPhoto = resolveListingPhoto({
+            materialName: mat.name,
+            category: mat.category,
+            photos: mat.photo ? [mat.photo] : [],
+          });
+          return (
           <article key={mat.slug} className={styles.card}>
-            {mat.photo && (
+            {matPhoto && (
               <div
                 style={{
                   aspectRatio: '16 / 9',
@@ -89,9 +96,9 @@ export default function MaterialsDirectoryPage() {
                 }}
               >
                 <SmartImage
-                  src={mat.photo}
+                  src={matPhoto}
                   alt={mat.name}
-                  aiGenerated={isAiGeneratedImage(mat.photo)}
+                  aiGenerated={isAiGeneratedImage(matPhoto)}
                 />
               </div>
             )}
@@ -118,7 +125,8 @@ export default function MaterialsDirectoryPage() {
 
             <EvidenceBadge label={mat.evidenceLabel} tone="ai" />
           </article>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

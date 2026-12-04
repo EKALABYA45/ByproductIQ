@@ -19,6 +19,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { CardSkeleton } from '@/components/ui/Skeleton';
 import { SmartImage } from '@/components/ui/SmartImage';
 import { isAiGeneratedImage } from '@/src/data/aiImageNames';
+import { resolveListingPhoto } from '@/src/data/listingPhotoResolver';
 import { getListingById, updateListing } from '@/src/services/listingService';
 import { analyse, getSavedReport } from '@/src/services/aiService';
 import { createEnquiry } from '@/src/services/enquiryService';
@@ -148,11 +149,11 @@ function SellerAiReportClient() {
                   }}
                 >
                   <SmartImage
-                    src={listing.photos?.[0]}
+                    src={resolveListingPhoto(listing)}
                     alt={listing.title}
                     gradient={listing.gradient}
                     badgeText={listing.isDemo ? 'Sample data' : undefined}
-                    aiGenerated={isAiGeneratedImage(listing.photos?.[0])}
+                    aiGenerated={isAiGeneratedImage(resolveListingPhoto(listing))}
                     sizes="160px"
                   />
                 </div>
