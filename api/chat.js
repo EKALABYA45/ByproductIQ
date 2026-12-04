@@ -1,7 +1,7 @@
 /**
  * Shared Gemini REST API chat handler for:
  * - Vercel Serverless Function (`/api/chat.js`)
- * - Local Express dev server (`/server/dev-server.js`)
+ * - Local Express dev server (`/api/server/dev-server.js`)
  * - Next.js App Router (`/app/api/chat/route.ts`)
  */
 
@@ -55,7 +55,7 @@ function normalizeContents(rawMessages) {
 
 export async function processChatPayload(body) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-  const model = (process.env.GEMINI_MODEL || '').trim() || 'gemini-2.5-flash';
+  const model = (process.env.GEMINI_MODEL || '').trim() || 'gemini-3.5-flash-lite';
 
   if (!apiKey || apiKey === 'your-gemini-api-key') {
     return {

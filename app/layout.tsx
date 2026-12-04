@@ -6,7 +6,6 @@ import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvide
 import { ToastProvider } from '@/components/providers/ToastProvider';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { ChatContextProvider } from '@/components/providers/ChatContextProvider';
-import { RecycledCursor } from '@/components/cursor/RecycledCursor';
 import { AskAiChat } from '@/components/ui/AskAiChat';
 import { AppChrome } from '@/components/layout/AppChrome';
 import '@/styles/globals.scss';
@@ -73,7 +72,6 @@ export default function RootLayout({
                 <ChatContextProvider>
                   <SmoothScrollProvider>
                     <div className="film-grain" aria-hidden="true" />
-                    <RecycledCursor />
                     <AppChrome>{children}</AppChrome>
                     <AskAiChat />
                   </SmoothScrollProvider>
