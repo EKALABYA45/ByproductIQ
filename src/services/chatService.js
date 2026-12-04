@@ -1,4 +1,5 @@
 import { STORAGE_KEYS, readJson, writeJson, removeKey } from './storageHelper';
+import { apiRequest } from './apiClient';
 
 const MAX_STORED_MESSAGES = 20;
 const MAX_SENT_MESSAGES = 6;
@@ -52,25 +53,22 @@ export async function sendChatMessage({ messages, context }) {
     }));
 
   try {
-    const res = await fetch('/api/chat', {
+    const { ok, status, data } = await apiRequest('/api/chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         messages: payloadMessages,
         context: context || null,
       }),
     });
 
-    const data = await res.json().catch(() => ({}));
-
-    if (res.status === 429) {
+    if (status === 429) {
       return {
         ok: false,
         error: data?.error || "I'm resting for a moment, try again in a minute.",
       };
     }
 
-    if (!res.ok) {
+    if (!ok) {
       return {
         ok: false,
         error:

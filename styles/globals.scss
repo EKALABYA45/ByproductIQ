@@ -30,14 +30,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Hide native cursor only when custom fine-pointer cursor is active */
-@media (pointer: fine) {
-  html.has-custom-cursor,
-  html.has-custom-cursor * {
-    cursor: none !important;
-  }
-}
-
 h1,
 h2,
 h3,

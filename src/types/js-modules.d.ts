@@ -36,6 +36,7 @@ declare module '@/src/services/authService' {
 
   export function getDemoCredentials(role: UserRole): { email: string; password: string };
   export function getSession(): UserProfile | null;
+  export function getSessionAsync(): Promise<UserProfile | null>;
   export function login(params: {
     email: string;
     password: string;
@@ -53,7 +54,7 @@ declare module '@/src/services/authService' {
     buyerType?: string;
     interests?: string[];
   }): Promise<{ ok: boolean; user?: UserProfile; error?: string }>;
-  export function logout(): void;
+  export function logout(): Promise<void> | void;
   export function updateProfile(
     userId: string,
     updates: Partial<UserProfile>
@@ -156,6 +157,11 @@ declare module '@/api/chat' {
     status: number;
     payload: { reply?: string; error?: string };
   }>;
+}
+
+declare module '@/api/controller/*' {
+  const controller: Record<string, (...args: any[]) => any>;
+  export = controller;
 }
 
 declare module '@/src/services/calcService' {

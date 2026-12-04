@@ -45,12 +45,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      const existing = authService.getSession();
-      setUser(existing);
-      setReady(true);
+    let cancelled = false;
+    authService.getSessionAsync().then((existing) => {
+      if (!cancelled) {
+        setUser(existing);
+        setReady(true);
+      }
     });
-    return () => window.cancelAnimationFrame(frame);
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const login = useCallback(

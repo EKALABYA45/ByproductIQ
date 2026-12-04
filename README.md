@@ -18,7 +18,7 @@ Open [http://localhost:3000](http://localhost:3000).
    GEMINI_API_KEY=your-real-gemini-api-key
    GEMINI_MODEL=gemini-2.5-flash
    ```
-2. Run Next.js alone (`npm run dev`, which serves `POST /api/chat` natively via `app/api/chat/route.ts`) **or** run Next.js + the standalone Express dev server (`server/dev-server.js` on port `8787`) together:
+2. Run Next.js alone (`npm run dev`, which serves `POST /api/chat` natively via `app/api/chat/route.ts`) **or** run Next.js + the standalone Express dev server (`api/server/dev-server.js` on port `8787`) together:
    ```bash
    npm run dev:all
    ```

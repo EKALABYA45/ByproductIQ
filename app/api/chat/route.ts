@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { processChatPayload } from '@/api/chat';
+import { processChatPayload } from '@/api/controller/chatController';
 
 export async function POST(request: Request) {
   try {

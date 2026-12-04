@@ -6,18 +6,13 @@ import {
   removeKey,
 } from './storageHelper';
 import { ensureSeedSynced } from './seedSync';
+import { apiRequest, getAccessToken, setAccessToken } from './apiClient';
 
 export { SEED_VERSION };
 
 /**
- * Auth & User Profile Service (localStorage prototype).
- *
- * SUPABASE PLUG-IN POINT:
- * Replace localStorage user lookups & session persistence with:
- *   const supabase = createBrowserClient(...)
- *   supabase.auth.signInWithPassword({ email, password })
- *   supabase.auth.signUp({ email, password, options: { data: profileFields } })
- *   supabase.from('profiles').select('*').eq('id', user.id).single()
+ * Auth & User Profile Service
+ * Connects to backend `/api/auth/*` endpoints (with localStorage fallback for demo accounts).
  */
 
 function ensureUsersSeeded() {
@@ -46,12 +41,49 @@ export function getSession() {
   return sanitizeUser(liveUser || session);
 }
 
-export async function login({ email, password, expectedRole }) {
-  // Simulate realistic async network latency
-  await new Promise((resolve) => setTimeout(resolve, 420));
+export async function getSessionAsync() {
+  const token = getAccessToken();
+  if (token) {
+    try {
+      const { ok, data } = await apiRequest('/api/auth/session', { method: 'GET' });
+      if (ok && data?.user) {
+        writeJson(STORAGE_KEYS.SESSION, data.user);
+        return data.user;
+      }
+      if (!ok) {
+        setAccessToken(null);
+      }
+    } catch {
+      // Fall back to localStorage session if backend is unreachable
+    }
+  }
+  return getSession();
+}
 
-  const users = ensureUsersSeeded();
+export async function login({ email, password, expectedRole }) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
+
+  try {
+    const { ok, status, data } = await apiRequest('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: normalizedEmail, password, expectedRole }),
+    });
+
+    if (ok && data?.user) {
+      if (data.accessToken) setAccessToken(data.accessToken);
+      writeJson(STORAGE_KEYS.SESSION, data.user);
+      return { ok: true, user: data.user };
+    }
+
+    if (status === 403) {
+      return { ok: false, error: data?.error || 'Role mismatch.' };
+    }
+  } catch {
+    // Fall back to local demo accounts if API is unreachable
+  }
+
+  // Fallback for seeded demo accounts in prototype mode
+  const users = ensureUsersSeeded();
   const matched = users.find(
     (u) => u.email.toLowerCase() === normalizedEmail && u.password === password
   );
@@ -76,49 +108,68 @@ export async function login({ email, password, expectedRole }) {
 }
 
 export async function register(payload) {
-  await new Promise((resolve) => setTimeout(resolve, 480));
+  try {
+    const { ok, data } = await apiRequest('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
 
-  const users = ensureUsersSeeded();
-  const normalizedEmail = String(payload.email || '').trim().toLowerCase();
+    if (ok && data?.user) {
+      if (data.accessToken) setAccessToken(data.accessToken);
+      writeJson(STORAGE_KEYS.SESSION, data.user);
+      return { ok: true, user: data.user };
+    }
 
-  if (users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
     return {
       ok: false,
-      error: 'An account with this email already exists. Please log in instead.',
+      error: data?.error || 'Could not create account. Please try again.',
+    };
+  } catch {
+    return {
+      ok: false,
+      error: 'Unable to reach the authentication server. Please try again.',
     };
   }
-
-  const role = payload.role === 'buyer' ? 'buyer' : 'seller';
-  const newUser = {
-    id: `${role}-${Date.now()}`,
-    role,
-    name: String(payload.name || '').trim(),
-    email: normalizedEmail,
-    password: payload.password,
-    phone: String(payload.phone || '').trim() || '+91 90000 00000',
-    city: String(payload.city || '').trim(),
-    organizationName: String(payload.organizationName || '').trim(),
-    sellerType: role === 'seller' ? payload.sellerType || 'Individual / Household' : undefined,
-    showPhone: role === 'seller' ? true : undefined,
-    buyerType: role === 'buyer' ? payload.buyerType || 'Independent Maker / Studio' : undefined,
-    interests: role === 'buyer' ? (Array.isArray(payload.interests) ? payload.interests : []) : undefined,
-    isDemo: false,
-    createdAt: new Date().toISOString(),
-  };
-
-  const nextUsers = [newUser, ...users];
-  writeJson(STORAGE_KEYS.USERS, nextUsers);
-
-  const safeUser = sanitizeUser(newUser);
-  writeJson(STORAGE_KEYS.SESSION, safeUser);
-  return { ok: true, user: safeUser };
 }
 
-export function logout() {
+export async function logout() {
+  try {
+    if (getAccessToken()) {
+      await apiRequest('/api/auth/logout', { method: 'POST' });
+    }
+  } catch {
+    // Ignore network errors during logout
+  }
+  setAccessToken(null);
   removeKey(STORAGE_KEYS.SESSION);
 }
 
 export async function updateProfile(userId, updates) {
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    String(userId || '')
+  );
+
+  if (isUuid && getAccessToken()) {
+    try {
+      const { ok, data } = await apiRequest('/api/auth/profile', {
+        method: 'PATCH',
+        body: JSON.stringify(updates),
+      });
+
+      if (!ok || !data?.user) {
+        return { ok: false, error: data?.error || 'Failed to update profile.' };
+      }
+
+      const currentSession = readJson(STORAGE_KEYS.SESSION, null);
+      if (currentSession && currentSession.id === userId) {
+        writeJson(STORAGE_KEYS.SESSION, data.user);
+      }
+      return { ok: true, user: data.user };
+    } catch {
+      return { ok: false, error: 'Failed to reach server while updating profile.' };
+    }
+  }
+
   await new Promise((resolve) => setTimeout(resolve, 260));
   const users = ensureUsersSeeded();
   const idx = users.findIndex((u) => u.id === userId);
